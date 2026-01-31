@@ -1,15 +1,25 @@
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { BookCard } from './components/BookCard';
 import { EmptyState } from './components/EmptyState';
+import { BookDetailsModal } from './components/BookDetailsModal';
+import { Toast } from './components/Toast';
 import { Logo } from './components/Icons';
 import { searchAudiobooks } from './services/itunesService';
-import { Audiobook, AppState, Vibe } from './types';
+import { Audiobook, AppState, Vibe, Gender } from './types';
 import { NARRATORS, VIBE_KEYWORDS, POPULAR_BOOK_SEARCH_TERMS, POPULAR_AUTHORS } from './constants';
+import { useDebounce } from './hooks/useDebounce';
 
 const ITEMS_PER_PAGE = 10;
+
+type SortOption = 'relevance' | 'title' | 'artist';
+
+interface ToastState {
+  message: string;
+  type: 'error' | 'success' | 'info';
+}
 
 const App: React.FC = () => {
   const [state, setState] = useState<AppState>({
@@ -24,52 +34,146 @@ const App: React.FC = () => {
   });
 
   const [results, setResults] = useState<Audiobook[]>([]);
+  const [filteredResults, setFilteredResults] = useState<Audiobook[]>([]);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [favorites, setFavorites] = useState<Audiobook[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<Audiobook[]>([]);
+  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const [selectedBook, setSelectedBook] = useState<Audiobook | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>('relevance');
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  
+  const debouncedSearchQuery = useDebounce(state.searchQuery, 500);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Load favorites from local storage
+  // Load data from localStorage on mount
   useEffect(() => {
-    const saved = localStorage.getItem('noir_favorites');
-    if (saved) setFavorites(JSON.parse(saved));
+    const savedFavorites = localStorage.getItem('noir_favorites');
+    if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
+
+    const savedHistory = localStorage.getItem('noir_search_history');
+    if (savedHistory) setSearchHistory(JSON.parse(savedHistory));
+
+    const savedRecent = localStorage.getItem('noir_recently_viewed');
+    if (savedRecent) setRecentlyViewed(JSON.parse(savedRecent));
+
+    // Load state from URL params
+    const params = new URLSearchParams(window.location.search);
+    const vibe = params.get('vibe') as Vibe | null;
+    const genre = params.get('genre');
+    const query = params.get('q');
+    if (vibe || genre || query) {
+      setState(prev => ({
+        ...prev,
+        selectedVibe: vibe,
+        selectedGenre: genre || 'All Genres',
+        searchQuery: query || ''
+      }));
+    }
   }, []);
 
-  // Save favorites to local storage
+  // Save to localStorage
   useEffect(() => {
     localStorage.setItem('noir_favorites', JSON.stringify(favorites));
   }, [favorites]);
+
+  useEffect(() => {
+    localStorage.setItem('noir_search_history', JSON.stringify(searchHistory.slice(0, 10)));
+  }, [searchHistory]);
+
+  useEffect(() => {
+    localStorage.setItem('noir_recently_viewed', JSON.stringify(recentlyViewed.slice(0, 20)));
+  }, [recentlyViewed]);
+
+  // Update URL when state changes
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (state.selectedVibe) params.set('vibe', state.selectedVibe);
+    if (state.selectedGenre && state.selectedGenre !== 'All Genres') params.set('genre', state.selectedGenre);
+    if (state.searchQuery) params.set('q', state.searchQuery);
+    const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
+    window.history.replaceState({}, '', newUrl);
+  }, [state.selectedVibe, state.selectedGenre, state.searchQuery]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Escape to close modal or reset
+      if (e.key === 'Escape') {
+        if (selectedBook) {
+          setSelectedBook(null);
+        } else if (hasSearched) {
+          handleReset();
+        }
+      }
+      // Ctrl/Cmd + K to focus search
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedBook, hasSearched]);
+
+  const showToast = (message: string, type: 'error' | 'success' | 'info' = 'info') => {
+    setToast({ message, type });
+  };
 
   const toggleFavorite = (book: Audiobook) => {
     setFavorites(prev => {
       const isFav = prev.find(b => b.collectionId === book.collectionId);
       if (isFav) {
+        showToast('Removed from favorites', 'success');
         return prev.filter(b => b.collectionId !== book.collectionId);
       }
+      showToast('Added to favorites', 'success');
       return [...prev, book];
     });
   };
 
+  const addToRecentlyViewed = (book: Audiobook) => {
+    setRecentlyViewed(prev => {
+      const filtered = prev.filter(b => b.collectionId !== book.collectionId);
+      return [book, ...filtered].slice(0, 20);
+    });
+  };
+
+  const addToSearchHistory = (query: string) => {
+    if (query.trim()) {
+      setSearchHistory(prev => {
+        const filtered = prev.filter(q => q.toLowerCase() !== query.toLowerCase());
+        return [query, ...filtered].slice(0, 10);
+      });
+    }
+  };
+
   const performSearch = useCallback(async () => {
+    if (!state.searchQuery && !state.selectedVibe && state.selectedGenre === 'All Genres') {
+      showToast('Please select a vibe, genre, or enter a search term', 'info');
+      return;
+    }
+
     setIsLoading(true);
     setHasSearched(true);
-    setVisibleCount(ITEMS_PER_PAGE); // Reset pagination on new search
+    setVisibleCount(ITEMS_PER_PAGE);
     let finalResults: Audiobook[] = [];
 
     try {
-      // 1. Build comprehensive search terms with multiple strategies
       let searchTerms: string[] = [];
       
       if (state.searchQuery) {
-        // User provided search query - use it as primary
         searchTerms = [state.searchQuery];
+        addToSearchHistory(state.searchQuery);
         
-        // If vibe is also selected, add vibe-specific narrators and books
         if (state.selectedVibe) {
           const matchingNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!));
           searchTerms.push(...matchingNarrators.slice(0, 3).map(n => n.name));
           
-          // Add popular books that might match the vibe
           const vibeKeywords = VIBE_KEYWORDS[state.selectedVibe] || [];
           const matchingBooks = POPULAR_BOOK_SEARCH_TERMS.filter(book => 
             vibeKeywords.some(kw => book.toLowerCase().includes(kw))
@@ -77,34 +181,26 @@ const App: React.FC = () => {
           searchTerms.push(...matchingBooks.slice(0, 2));
         }
         
-        // If genre is selected, add genre-specific popular books
         if (state.selectedGenre !== 'All Genres') {
-          const genreBooks = POPULAR_BOOK_SEARCH_TERMS.slice(0, 2);
-          searchTerms.push(...genreBooks);
+          searchTerms.push(...POPULAR_BOOK_SEARCH_TERMS.slice(0, 2));
         }
       } else if (state.selectedVibe) {
-        // No user query, but vibe selected - use vibe-specific narrators and books
         const matchingNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!));
         searchTerms = matchingNarrators.map(n => n.name);
         
-        // Add popular books that match the vibe
         const vibeKeywords = VIBE_KEYWORDS[state.selectedVibe] || [];
         const matchingBooks = POPULAR_BOOK_SEARCH_TERMS.filter(book => 
           vibeKeywords.some(kw => book.toLowerCase().includes(kw))
         );
         searchTerms.push(...matchingBooks.slice(0, 3));
-        
-        // Add vibe keyword itself
         searchTerms.push(state.selectedVibe);
         
         if (searchTerms.length === 0) searchTerms = [state.selectedVibe];
       } else if (state.selectedGenre !== 'All Genres') {
-        // Only genre selected - use genre + popular books in that genre
         searchTerms = [state.selectedGenre];
         searchTerms.push(...POPULAR_BOOK_SEARCH_TERMS.slice(0, 3));
         searchTerms.push(...POPULAR_AUTHORS.slice(0, 2));
       } else {
-        // Fallback - use diverse popular terms
         searchTerms = [
           ...POPULAR_BOOK_SEARCH_TERMS.slice(0, 3),
           ...POPULAR_AUTHORS.slice(0, 2),
@@ -112,34 +208,26 @@ const App: React.FC = () => {
         ];
       }
 
-      // 2. Fetch data with multiple search terms for diversity
-      const uniqueSearchTerms = [...new Set(searchTerms)].slice(0, 8); // Limit to avoid API overload
+      const uniqueSearchTerms = [...new Set(searchTerms)].slice(0, 8);
       const promises = uniqueSearchTerms.map(term => searchAudiobooks(term, state.selectedGenre));
       const resSets = await Promise.all(promises);
       finalResults = resSets.flat();
 
-      // 3. Strict Post-Filtering to ensure results match selections
+      // Apply vibe filtering
       if (state.selectedVibe) {
-        // Get narrators known for this vibe
         const vibeNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!)).map(n => n.name.toLowerCase());
-        
-        // Get specific semantic keywords for this vibe
         const specificKeywords = VIBE_KEYWORDS[state.selectedVibe] || [];
         const matchKeywords = [state.selectedVibe.toLowerCase(), ...specificKeywords];
         
         finalResults = finalResults.filter(book => {
           const content = (book.collectionName + ' ' + (book.description || '') + ' ' + book.artistName).toLowerCase();
-          
-          // Must match at least one narrator OR at least two keywords for stricter matching
           const matchesNarrator = vibeNarrators.some(name => content.includes(name));
           const matchingKeywords = matchKeywords.filter(kw => content.includes(kw));
-          const matchesKeyword = matchingKeywords.length >= 1; // At least one keyword match
-          
-          return matchesNarrator || matchesKeyword;
+          return matchesNarrator || matchingKeywords.length >= 1;
         });
       }
 
-      // 4. Additional genre filtering if genre is selected (double-check)
+      // Apply genre filtering
       if (state.selectedGenre && state.selectedGenre !== 'All Genres') {
         finalResults = finalResults.filter(book => {
           const genreMatch = book.primaryGenreName?.toLowerCase().includes(state.selectedGenre!.toLowerCase());
@@ -149,7 +237,7 @@ const App: React.FC = () => {
         });
       }
 
-      // 5. If user provided search query, ensure results are relevant to it
+      // Apply search query filtering
       if (state.searchQuery) {
         const queryLower = state.searchQuery.toLowerCase();
         finalResults = finalResults.filter(book => {
@@ -158,38 +246,138 @@ const App: React.FC = () => {
         });
       }
 
-      // 6. Unique results only
+      // Apply advanced filters
+      if (state.advancedFilters.gender !== 'Any') {
+        const genderNarrators = NARRATORS.filter(n => n.gender === state.advancedFilters.gender).map(n => n.name.toLowerCase());
+        finalResults = finalResults.filter(book => {
+          const content = (book.description || '' + ' ' + book.artistName).toLowerCase();
+          return genderNarrators.some(name => content.includes(name));
+        });
+      }
+
+      if (state.advancedFilters.accent !== 'Any') {
+        const accentNarrators = NARRATORS.filter(n => n.accent.toLowerCase() === state.advancedFilters.accent.toLowerCase()).map(n => n.name.toLowerCase());
+        finalResults = finalResults.filter(book => {
+          const content = (book.description || '' + ' ' + book.artistName).toLowerCase();
+          return accentNarrators.some(name => content.includes(name));
+        });
+      }
+
+      // Unique results
       const uniqueMap = new Map();
       finalResults.forEach(item => uniqueMap.set(item.collectionId, item));
-      setResults(Array.from(uniqueMap.values()));
+      const uniqueResults = Array.from(uniqueMap.values()) as Audiobook[];
+
+      if (uniqueResults.length === 0) {
+        showToast('No results found. Try different filters.', 'info');
+      } else {
+        showToast(`Found ${uniqueResults.length} results`, 'success');
+      }
+
+      setResults(uniqueResults);
     } catch (error) {
       console.error("Search failed", error);
+      showToast('Search failed. Please try again.', 'error');
     } finally {
       setIsLoading(false);
     }
-  }, [state.searchQuery, state.selectedVibe, state.selectedGenre]);
+  }, [state.searchQuery, state.selectedVibe, state.selectedGenre, state.advancedFilters]);
+
+  // Apply sorting
+  useEffect(() => {
+    let sorted = [...results];
+    
+    switch (sortBy) {
+      case 'title':
+        sorted.sort((a, b) => a.collectionName.localeCompare(b.collectionName));
+        break;
+      case 'artist':
+        sorted.sort((a, b) => a.artistName.localeCompare(b.artistName));
+        break;
+      case 'relevance':
+      default:
+        // Keep original order
+        break;
+    }
+    
+    setFilteredResults(sorted);
+  }, [results, sortBy]);
 
   const handleReset = () => {
     setState(prev => ({ 
       ...prev, 
       selectedVibe: null, 
       searchQuery: '', 
-      selectedGenre: 'All Genres' 
+      selectedGenre: 'All Genres',
+      advancedFilters: { gender: 'Any', accent: 'Any' }
     }));
     setResults([]);
+    setFilteredResults([]);
     setHasSearched(false);
     setVisibleCount(ITEMS_PER_PAGE);
+    setSortBy('relevance');
+    window.history.replaceState({}, '', window.location.pathname);
   };
 
-  const displayedBooks = state.view === 'favorites' ? favorites : results.slice(0, visibleCount);
-  const hasMore = state.view !== 'favorites' && results.length > visibleCount;
+  const handleBookClick = (book: Audiobook) => {
+    setSelectedBook(book);
+    addToRecentlyViewed(book);
+  };
+
+  const handleShare = () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({
+        title: 'Noir Engine - Audiobook Discovery',
+        text: 'Check out these audiobooks!',
+        url: url
+      }).catch(() => {
+        navigator.clipboard.writeText(url);
+        showToast('Link copied to clipboard', 'success');
+      });
+    } else {
+      navigator.clipboard.writeText(url);
+      showToast('Link copied to clipboard', 'success');
+    }
+  };
+
+  const displayedBooks = state.view === 'favorites' 
+    ? favorites 
+    : state.view === 'recent'
+    ? recentlyViewed.slice(0, visibleCount)
+    : filteredResults.slice(0, visibleCount);
+  
+  const hasMore = state.view === 'discover' && filteredResults.length > visibleCount;
 
   return (
     <div className="min-h-screen bg-black text-white selection:bg-[#E60000] selection:text-white flex flex-col">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
+
+      {selectedBook && (
+        <BookDetailsModal
+          book={selectedBook}
+          isOpen={!!selectedBook}
+          onClose={() => setSelectedBook(null)}
+          isFavorite={favorites.some(f => f.collectionId === selectedBook.collectionId)}
+          onToggleFavorite={toggleFavorite}
+          narrator={NARRATORS.find(n => 
+            selectedBook.description?.toLowerCase().includes(n.name.toLowerCase()) || 
+            selectedBook.artistName.toLowerCase().includes(n.name.toLowerCase())
+          )?.name}
+        />
+      )}
+
       <Navbar 
         onViewChange={(v) => setState(prev => ({ ...prev, view: v }))} 
         currentView={state.view} 
         favoritesCount={favorites.length}
+        recentlyViewedCount={recentlyViewed.length}
       />
 
       <main className="flex-grow">
@@ -202,6 +390,16 @@ const App: React.FC = () => {
             searchQuery={state.searchQuery}
             onSearchChange={(q) => setState(prev => ({ ...prev, searchQuery: q }))}
             onSearchSubmit={performSearch}
+            searchHistory={searchHistory}
+            onSelectFromHistory={(query) => {
+              setState(prev => ({ ...prev, searchQuery: query }));
+              setTimeout(() => performSearch(), 100);
+            }}
+            advancedFilters={state.advancedFilters}
+            onAdvancedFilterChange={(filters) => setState(prev => ({ ...prev, advancedFilters: filters }))}
+            showAdvancedFilters={showAdvancedFilters}
+            onToggleAdvancedFilters={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            inputRef={searchInputRef}
           />
         )}
 
@@ -284,31 +482,59 @@ const App: React.FC = () => {
              </article>
            </section>
         ) : (
-          <section className={`max-w-7xl mx-auto px-4 py-20 ${state.view === 'favorites' ? 'pt-32' : ''}`}>
+          <section className={`max-w-7xl mx-auto px-4 py-20 ${state.view === 'favorites' || state.view === 'recent' ? 'pt-32' : ''}`}>
             <div className="flex items-center justify-between mb-12 border-l-4 border-[#E60000] pl-6">
               <div>
                 <h2 className="text-3xl font-black uppercase oswald tracking-tighter">
-                  {state.view === 'favorites' ? 'Your Saved Vault' : hasSearched ? 'Discovery Results' : 'Begin Discovery'}
+                  {state.view === 'favorites' ? 'Your Saved Vault' : 
+                   state.view === 'recent' ? 'Recently Viewed' :
+                   hasSearched ? 'Discovery Results' : 'Begin Discovery'}
                 </h2>
                 <p className="text-white/40 text-xs uppercase tracking-[0.3em] mt-1 font-bold">
                   {state.view === 'favorites' 
                     ? 'Curated Collection' 
+                    : state.view === 'recent'
+                    ? 'Your Recent Explorations'
                     : state.selectedVibe 
                       ? `Vibe Filter: ${state.selectedVibe}` 
                       : !hasSearched 
                         ? 'Select filters and hit search' 
-                        : 'The Collective'}
+                        : `${filteredResults.length} results found`}
                 </p>
               </div>
               
-              {state.view === 'discover' && hasSearched && (
-                <button 
-                  onClick={handleReset}
-                  className="text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-[#E60000] transition-colors"
-                >
-                  Reset Engine
-                </button>
-              )}
+              <div className="flex items-center gap-4">
+                {state.view === 'discover' && hasSearched && filteredResults.length > 0 && (
+                  <>
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as SortOption)}
+                      className="bg-[#111] text-white border border-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider focus:ring-1 focus:ring-[#E60000]"
+                      aria-label="Sort results"
+                    >
+                      <option value="relevance">Relevance</option>
+                      <option value="title">Title</option>
+                      <option value="artist">Artist</option>
+                    </select>
+                    <button
+                      onClick={handleShare}
+                      className="px-4 py-2 bg-white/5 border border-white/10 text-white text-xs font-bold uppercase tracking-wider hover:bg-white/10 transition-colors"
+                      aria-label="Share search"
+                    >
+                      Share
+                    </button>
+                  </>
+                )}
+                {state.view === 'discover' && hasSearched && (
+                  <button 
+                    onClick={handleReset}
+                    className="text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-[#E60000] transition-colors"
+                    aria-label="Reset filters"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
             </div>
 
             {isLoading ? (
@@ -337,13 +563,30 @@ const App: React.FC = () => {
                     );
 
                     return (
-                      <BookCard 
-                        key={book.collectionId} 
-                        book={book} 
-                        isFavorite={favorites.some(f => f.collectionId === book.collectionId)}
-                        onToggleFavorite={toggleFavorite}
-                        narrator={matchedNarrator?.name}
-                      />
+                      <div
+                        key={book.collectionId}
+                        onClick={() => handleBookClick(book)}
+                        className="cursor-pointer"
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleBookClick(book);
+                          }
+                        }}
+                        aria-label={`View details for ${book.collectionName}`}
+                      >
+                        <BookCard 
+                          book={book} 
+                          isFavorite={favorites.some(f => f.collectionId === book.collectionId)}
+                          onToggleFavorite={(e) => {
+                            e.stopPropagation();
+                            toggleFavorite(book);
+                          }}
+                          narrator={matchedNarrator?.name}
+                        />
+                      </div>
                     );
                   })}
                 </div>
@@ -353,6 +596,7 @@ const App: React.FC = () => {
                     <button 
                       onClick={() => setVisibleCount(prev => prev + 10)}
                       className="group relative px-12 py-4 bg-white text-black font-black uppercase tracking-[0.3em] text-xs oswald hover:bg-[#E60000] hover:text-white transition-all duration-300"
+                      aria-label="Load more results"
                     >
                       Load More Results
                       <span className="ml-4 opacity-30 group-hover:opacity-100">→</span>
@@ -362,8 +606,13 @@ const App: React.FC = () => {
               </>
             ) : (
               <EmptyState 
-                isInitial={!hasSearched && state.view !== 'favorites'} 
+                isInitial={!hasSearched && state.view !== 'favorites' && state.view !== 'recent'} 
                 onReset={handleReset}
+                searchHistory={state.view === 'discover' ? searchHistory : []}
+                onSelectFromHistory={(query) => {
+                  setState(prev => ({ ...prev, searchQuery: query }));
+                  setTimeout(() => performSearch(), 100);
+                }}
               />
             )}
           </section>

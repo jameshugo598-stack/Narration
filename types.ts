@@ -24,7 +24,7 @@ export interface Audiobook {
 }
 
 export interface AppState {
-  view: 'discover' | 'favorites' | 'blog';
+  view: 'discover' | 'favorites' | 'blog' | 'recent';
   selectedVibe: Vibe | null;
   selectedGenre: string | null;
   searchQuery: string;
