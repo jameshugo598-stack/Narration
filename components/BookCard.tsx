@@ -1,0 +1,150 @@
+
+import React, { useState, useRef, useEffect } from 'react';
+import { Audiobook } from '../types';
+import { HeartIcon, PlayIcon, PauseIcon } from './Icons';
+import { AUDIBLE_TAG } from '../constants';
+
+interface BookCardProps {
+  book: Audiobook;
+  isFavorite: boolean;
+  onToggleFavorite: (book: Audiobook) => void;
+  narrator?: string;
+}
+
+export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFavorite, narrator }) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    let isSubscribed = true;
+
+    if (isPlaying) {
+      if (audio.readyState < 3) {
+        setIsBuffering(true);
+      }
+      
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            if (!isSubscribed) {
+              audio.pause();
+            } else {
+              setIsBuffering(false);
+            }
+          })
+          .catch((error) => {
+            if (error.name !== 'AbortError') {
+              console.error('Playback failed:', error);
+            }
+            if (isSubscribed) {
+              setIsPlaying(false);
+              setIsBuffering(false);
+            }
+          });
+      }
+    } else {
+      audio.pause();
+      setIsBuffering(false);
+    }
+
+    return () => {
+      isSubscribed = false;
+    };
+  }, [isPlaying]);
+
+  const togglePlay = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsPlaying(!isPlaying);
+  };
+
+  const audibleLink = `https://www.amazon.com/s?k=${encodeURIComponent(book.collectionName + ' audiobook')}&tag=${AUDIBLE_TAG}`;
+
+  return (
+    <div className="group flex flex-col bg-[#050505] border border-white/5 overflow-hidden transition-all duration-500 hover:border-[#E60000]/40 hover:shadow-[0_0_30px_rgba(230,0,0,0.1)]">
+      <div className="relative aspect-[1/1] overflow-hidden bg-[#0a0a0a]">
+        {/* Skeleton placeholder that disappears when image loads */}
+        {!imageLoaded && <div className="absolute inset-0 bg-[#0a0a0a] animate-pulse"></div>}
+        
+        <img 
+          src={book.artworkUrl100.replace('100x100', '400x400')} 
+          alt={book.collectionName}
+          onLoad={() => setImageLoaded(true)}
+          className={`w-full h-full object-cover transition-all duration-700 ${imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-110'} grayscale-[15%] group-hover:grayscale-0 group-hover:scale-105`}
+          loading="eager"
+        />
+        
+        {/* Subtle Vignette Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-80 pointer-events-none"></div>
+        
+        <button 
+          onClick={() => onToggleFavorite(book)}
+          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all z-20 ${isFavorite ? 'text-[#E60000] bg-black/60 shadow-[0_0_10px_rgba(230,0,0,0.3)]' : 'text-white bg-black/30 hover:bg-black/60'}`}
+        >
+          <HeartIcon filled={isFavorite} className="w-4 h-4" />
+        </button>
+
+        <div className="absolute bottom-4 left-4 right-4 flex justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-20">
+           <button 
+            onClick={togglePlay}
+            disabled={isBuffering && isPlaying}
+            className={`flex items-center gap-2 bg-white text-black px-6 py-2 rounded-full font-bold text-[10px] uppercase tracking-widest hover:bg-[#E60000] hover:text-white transition-all transform active:scale-95 shadow-xl ${isBuffering && isPlaying ? 'opacity-70 cursor-wait' : ''}`}
+          >
+            {isBuffering && isPlaying ? (
+              <svg className="animate-spin h-3 w-3" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            ) : isPlaying ? <PauseIcon className="w-3 h-3" /> : <PlayIcon className="w-3 h-3" />}
+            {isBuffering && isPlaying ? 'Buffering' : isPlaying ? 'Stop' : 'Listen'}
+          </button>
+        </div>
+
+        <audio 
+          ref={audioRef} 
+          src={book.previewUrl} 
+          onEnded={() => setIsPlaying(false)}
+          onWaiting={() => setIsBuffering(true)}
+          onPlaying={() => setIsBuffering(false)}
+          onCanPlay={() => { if(isPlaying) setIsBuffering(false); }}
+          className="hidden"
+          preload="auto"
+        />
+      </div>
+
+      <div className="p-5 flex flex-col flex-grow">
+        <h3 className="font-bold text-base text-white line-clamp-2 mb-1 group-hover:text-[#E60000] transition-colors leading-tight tracking-tight">
+          {book.collectionName}
+        </h3>
+        <p className="text-[#E60000] text-[9px] font-black uppercase tracking-[0.25em] mb-4 opacity-80">
+          Vocalist: {narrator || 'Artist Performance'}
+        </p>
+        
+        <div className="mt-auto space-y-2 pt-2">
+          <a 
+            href={audibleLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full text-center bg-[#E60000] text-white py-2.5 font-bold text-[10px] tracking-[0.2em] uppercase oswald hover:bg-white hover:text-black transition-all duration-300 border border-[#E60000] hover:border-black"
+          >
+            Acquire on Audible
+          </a>
+          <a 
+            href={book.trackViewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center text-white/20 text-[8px] uppercase tracking-[0.3em] font-bold hover:text-white transition-colors"
+          >
+            View Edition
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+};
