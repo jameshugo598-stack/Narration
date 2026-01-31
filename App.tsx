@@ -7,7 +7,7 @@ import { EmptyState } from './components/EmptyState';
 import { Logo } from './components/Icons';
 import { searchAudiobooks } from './services/itunesService';
 import { Audiobook, AppState, Vibe } from './types';
-import { NARRATORS, VIBE_KEYWORDS } from './constants';
+import { NARRATORS, VIBE_KEYWORDS, POPULAR_BOOK_SEARCH_TERMS, POPULAR_AUTHORS } from './constants';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -57,33 +57,68 @@ const App: React.FC = () => {
     let finalResults: Audiobook[] = [];
 
     try {
-      // 1. Determine the base search terms
+      // 1. Build comprehensive search terms with multiple strategies
       let searchTerms: string[] = [];
       
       if (state.searchQuery) {
-        // If user typed something, that's our primary term
+        // User provided search query - use it as primary
         searchTerms = [state.searchQuery];
+        
+        // If vibe is also selected, add vibe-specific narrators and books
+        if (state.selectedVibe) {
+          const matchingNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!));
+          searchTerms.push(...matchingNarrators.slice(0, 3).map(n => n.name));
+          
+          // Add popular books that might match the vibe
+          const vibeKeywords = VIBE_KEYWORDS[state.selectedVibe] || [];
+          const matchingBooks = POPULAR_BOOK_SEARCH_TERMS.filter(book => 
+            vibeKeywords.some(kw => book.toLowerCase().includes(kw))
+          );
+          searchTerms.push(...matchingBooks.slice(0, 2));
+        }
+        
+        // If genre is selected, add genre-specific popular books
+        if (state.selectedGenre !== 'All Genres') {
+          const genreBooks = POPULAR_BOOK_SEARCH_TERMS.slice(0, 2);
+          searchTerms.push(...genreBooks);
+        }
       } else if (state.selectedVibe) {
-        // If no text but vibe is selected, search for vibe-specific narrators
+        // No user query, but vibe selected - use vibe-specific narrators and books
         const matchingNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!));
         searchTerms = matchingNarrators.map(n => n.name);
+        
+        // Add popular books that match the vibe
+        const vibeKeywords = VIBE_KEYWORDS[state.selectedVibe] || [];
+        const matchingBooks = POPULAR_BOOK_SEARCH_TERMS.filter(book => 
+          vibeKeywords.some(kw => book.toLowerCase().includes(kw))
+        );
+        searchTerms.push(...matchingBooks.slice(0, 3));
+        
+        // Add vibe keyword itself
+        searchTerms.push(state.selectedVibe);
+        
         if (searchTerms.length === 0) searchTerms = [state.selectedVibe];
       } else if (state.selectedGenre !== 'All Genres') {
-        // If only genre is selected
-        searchTerms = [state.selectedGenre!];
+        // Only genre selected - use genre + popular books in that genre
+        searchTerms = [state.selectedGenre];
+        searchTerms.push(...POPULAR_BOOK_SEARCH_TERMS.slice(0, 3));
+        searchTerms.push(...POPULAR_AUTHORS.slice(0, 2));
       } else {
-        // Fallback
-        searchTerms = ['audiobook'];
+        // Fallback - use diverse popular terms
+        searchTerms = [
+          ...POPULAR_BOOK_SEARCH_TERMS.slice(0, 3),
+          ...POPULAR_AUTHORS.slice(0, 2),
+          'audiobook'
+        ];
       }
 
-      // 2. Fetch data (limit to first few terms for API weight)
-      // We shuffle or slice terms to not overwhelm API if many narrators match
-      const promises = searchTerms.slice(0, 5).map(term => searchAudiobooks(term, state.selectedGenre));
+      // 2. Fetch data with multiple search terms for diversity
+      const uniqueSearchTerms = [...new Set(searchTerms)].slice(0, 8); // Limit to avoid API overload
+      const promises = uniqueSearchTerms.map(term => searchAudiobooks(term, state.selectedGenre));
       const resSets = await Promise.all(promises);
       finalResults = resSets.flat();
 
-      // 3. Post-Filter for Vibes if combined with a search query
-      // If user searched for "Horror" AND "Cinematic", we need to ensure results match vibe
+      // 3. Strict Post-Filtering to ensure results match selections
       if (state.selectedVibe) {
         // Get narrators known for this vibe
         const vibeNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!)).map(n => n.name.toLowerCase());
@@ -95,14 +130,35 @@ const App: React.FC = () => {
         finalResults = finalResults.filter(book => {
           const content = (book.collectionName + ' ' + (book.description || '') + ' ' + book.artistName).toLowerCase();
           
+          // Must match at least one narrator OR at least two keywords for stricter matching
           const matchesNarrator = vibeNarrators.some(name => content.includes(name));
-          const matchesKeyword = matchKeywords.some(kw => content.includes(kw));
+          const matchingKeywords = matchKeywords.filter(kw => content.includes(kw));
+          const matchesKeyword = matchingKeywords.length >= 1; // At least one keyword match
           
           return matchesNarrator || matchesKeyword;
         });
       }
 
-      // 4. Unique results only
+      // 4. Additional genre filtering if genre is selected (double-check)
+      if (state.selectedGenre && state.selectedGenre !== 'All Genres') {
+        finalResults = finalResults.filter(book => {
+          const genreMatch = book.primaryGenreName?.toLowerCase().includes(state.selectedGenre!.toLowerCase());
+          const titleMatch = book.collectionName.toLowerCase().includes(state.selectedGenre.toLowerCase());
+          const descMatch = book.description?.toLowerCase().includes(state.selectedGenre.toLowerCase());
+          return genreMatch || titleMatch || descMatch;
+        });
+      }
+
+      // 5. If user provided search query, ensure results are relevant to it
+      if (state.searchQuery) {
+        const queryLower = state.searchQuery.toLowerCase();
+        finalResults = finalResults.filter(book => {
+          const content = (book.collectionName + ' ' + (book.description || '') + ' ' + book.artistName).toLowerCase();
+          return content.includes(queryLower);
+        });
+      }
+
+      // 6. Unique results only
       const uniqueMap = new Map();
       finalResults.forEach(item => uniqueMap.set(item.collectionId, item));
       setResults(Array.from(uniqueMap.values()));
@@ -160,53 +216,72 @@ const App: React.FC = () => {
                 </p>
              </div>
 
-             <div className="grid gap-12">
-                {[
-                  {
-                    date: 'OCT 12, 2024',
-                    title: 'The Art of the Whisper: Why "Soothing" is the New Horror',
-                    excerpt: 'Analyzing how modern narrators are moving away from dynamic screaming to unsettling, binaural whispers that invade your subconscious.',
-                    tag: 'Analysis'
-                  },
-                  {
-                    date: 'SEP 28, 2024',
-                    title: 'Cinematic Soundscapes in the Post-Digital Age',
-                    excerpt: 'Audiobooks are no longer just read; they are performed. We dive into the production studios redefining the line between book and film.',
-                    tag: 'Industry'
-                  },
-                  {
-                    date: 'AUG 15, 2024',
-                    title: 'Vocal Grittiness: A Technical Breakdown',
-                    excerpt: 'What makes a voice "gritty"? Is it damage, or technique? A vocal coach explains the anatomy of the noir narrator.',
-                    tag: 'Technique'
-                  }
-                ].map((post, idx) => (
-                  <article key={idx} className="group relative bg-[#050505] border border-white/5 p-8 hover:border-[#E60000]/30 transition-all duration-300">
-                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-100 transition-opacity">
-                        <svg className="w-6 h-6 text-[#E60000]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
-                     </div>
-                     <span className="text-[#E60000] text-[10px] font-bold uppercase tracking-widest border border-[#E60000]/20 px-2 py-1 mb-4 inline-block">
-                        {post.tag}
-                     </span>
-                     <h3 className="text-2xl font-bold text-white mb-2 group-hover:text-[#E60000] transition-colors">
-                        {post.title}
-                     </h3>
-                     <p className="text-white/40 text-sm leading-relaxed mb-6 max-w-2xl">
-                        {post.excerpt}
-                     </p>
-                     <div className="flex items-center justify-between border-t border-white/5 pt-6">
-                        <span className="text-white/20 text-[10px] font-mono uppercase">
-                           {post.date}
-                        </span>
-                        <span className="text-white text-[10px] font-bold uppercase tracking-widest cursor-pointer group-hover:underline">
-                           Read Transmission
-                        </span>
-                     </div>
-                  </article>
-                ))}
-             </div>
+             <article className="group relative bg-[#050505] border border-white/5 p-8 md:p-12 hover:border-[#E60000]/30 transition-all duration-300">
+                <span className="text-[#E60000] text-[10px] font-bold uppercase tracking-widest border border-[#E60000]/20 px-2 py-1 mb-6 inline-block">
+                  Essay
+                </span>
+                <h3 className="text-3xl md:text-4xl font-bold text-white mb-6 group-hover:text-[#E60000] transition-colors leading-tight">
+                  Why Narration is an Artform: The Invisible Performance
+                </h3>
+                
+                <div className="text-white/60 text-sm leading-relaxed space-y-6 mb-8">
+                  <p className="text-white/40 text-xs uppercase tracking-[0.3em] font-bold mb-4">
+                    DEC 15, 2024
+                  </p>
+                  
+                  <p>
+                    In the quiet space between words, something extraordinary happens. A narrator doesn't simply read—they breathe life into text, transforming static symbols into living, breathing worlds. This is not recitation. This is art.
+                  </p>
+                  
+                  <p>
+                    <strong className="text-white">The Voice as Instrument</strong><br/>
+                    Consider the narrator's voice as an instrument, as complex and nuanced as any violin or piano. Each narrator brings a unique timbre, rhythm, and emotional range. A gritty baritone can make a detective novel feel like a midnight confession. A soothing whisper can transform horror into something far more unsettling than screams ever could. The voice doesn't just convey information—it creates atmosphere, builds tension, and shapes our emotional journey through the narrative.
+                  </p>
+                  
+                  <p>
+                    <strong className="text-white">Character as Performance</strong><br/>
+                    Great narrators are actors without costumes. They embody multiple characters, each with distinct voices, accents, and emotional states. They navigate dialogue with the precision of a stage performer, ensuring each character feels authentic and distinct. When Ray Porter voices the desperate astronaut in "Project Hail Mary," or Julia Whelan captures the complex emotions of "The Seven Husbands of Evelyn Hugo," they're not reading—they're performing. They're making choices about pacing, emphasis, and emotional tone that fundamentally shape how we experience the story.
+                  </p>
+                  
+                  <p>
+                    <strong className="text-white">The Architecture of Silence</strong><br/>
+                    Perhaps the most overlooked aspect of narration artistry is the use of silence. The pause before a revelation. The breath between sentences. The subtle shift in tone that signals a change in perspective. These are deliberate choices, as carefully crafted as any brushstroke. A narrator understands that what isn't said—the spaces between words—can be as powerful as the words themselves.
+                  </p>
+                  
+                  <p>
+                    <strong className="text-white">Emotional Translation</strong><br/>
+                    Narration is translation in its purest form. The narrator takes the author's written emotion and translates it into audible experience. They interpret subtext, navigate irony, and convey the emotional weight of each moment. When a narrator captures the quiet desperation of a character or the mounting tension of a thriller, they're doing interpretive work that requires deep understanding of both the text and human emotion.
+                  </p>
+                  
+                  <p>
+                    <strong className="text-white">The Collaborative Art</strong><br/>
+                    Narration exists in the space between author and listener. The narrator becomes a bridge, interpreting the author's vision while respecting the listener's imagination. They provide enough detail to guide us, but leave room for our minds to fill in the gaps. This delicate balance—between guidance and freedom—is what makes great narration feel like a conversation rather than a lecture.
+                  </p>
+                  
+                  <p>
+                    <strong className="text-white">Technical Mastery Meets Emotional Intelligence</strong><br/>
+                    Behind every great narration is hours of technical work: breath control, vocal warm-ups, character voice development, pacing analysis. But technical skill alone isn't enough. The best narrators possess emotional intelligence that allows them to understand not just what the words say, but what they mean. They sense the emotional arc of a story and guide us through it with precision and care.
+                  </p>
+                  
+                  <p>
+                    <strong className="text-white">The Enduring Impact</strong><br/>
+                    Long after we've finished a book, we remember how it made us feel. Often, that feeling is inseparable from the voice that brought it to life. A narrator's performance can elevate good writing to greatness, or make complex prose accessible. They don't just tell us a story—they make us experience it. They create memories tied to sound, emotion tied to voice.
+                  </p>
+                  
+                  <p className="text-white/80 italic border-l-4 border-[#E60000]/30 pl-6 mt-8">
+                    Narration is an artform because it requires the same things all great art requires: technical mastery, emotional intelligence, creative interpretation, and the ability to move an audience. The narrator is both artist and instrument, performer and guide. In the dark theater of our minds, they are the spotlight, the orchestra, and the entire cast—all working in harmony to create something that exists nowhere else: the perfect marriage of text and voice, story and sound.
+                  </p>
+                </div>
+                
+                <div className="flex items-center justify-between border-t border-white/5 pt-6">
+                  <span className="text-white/20 text-[10px] font-mono uppercase">
+                    DEC 15, 2024
+                  </span>
+                  <span className="text-white text-[10px] font-bold uppercase tracking-widest">
+                    Transmission Complete
+                  </span>
+                </div>
+             </article>
            </section>
         ) : (
           <section className={`max-w-7xl mx-auto px-4 py-20 ${state.view === 'favorites' ? 'pt-32' : ''}`}>

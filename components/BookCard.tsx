@@ -139,9 +139,17 @@ export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFa
             href={book.trackViewUrl}
             target="_blank"
             rel="noopener noreferrer"
+            className="block w-full text-center bg-white/5 text-white py-2.5 font-bold text-[10px] tracking-[0.2em] uppercase oswald hover:bg-white/10 hover:text-white transition-all duration-300 border border-white/10 hover:border-white/30"
+          >
+            Get on iTunes
+          </a>
+          <a 
+            href={book.trackViewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="block text-center text-white/20 text-[8px] uppercase tracking-[0.3em] font-bold hover:text-white transition-colors"
           >
-            View Edition
+            View Details
           </a>
         </div>
       </div>
