@@ -11,6 +11,7 @@ import { searchAudiobooks } from './services/itunesService';
 import { Audiobook, AppState, Vibe } from './types';
 import { NARRATORS, VIBE_KEYWORDS, POPULAR_BOOK_SEARCH_TERMS, POPULAR_AUTHORS } from './constants';
 import { useDebounce } from './hooks/useDebounce';
+import { Analytics } from "@vercel/analytics/react"
 
 const ITEMS_PER_PAGE = 10;
 
@@ -601,6 +602,7 @@ const App: React.FC = () => {
           </div>
         </div>
       </footer>
+      <Analytics />
     </div>
   );
 };
