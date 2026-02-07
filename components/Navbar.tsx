@@ -1,10 +1,10 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
 interface NavbarProps {
-  onViewChange: (view: 'discover' | 'favorites' | 'blog' | 'recent') => void;
+  onViewChange: (view: 'discover' | 'favorites' | 'recent') => void;
   currentView: string;
   favoritesCount: number;
   recentlyViewedCount?: number;
@@ -17,8 +17,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   recentlyViewedCount = 0
 }) => {
   const location = useLocation();
-  const [showTacticalMenu, setShowTacticalMenu] = useState(false);
-
   const isHome = location.pathname === '/';
 
   return (
@@ -36,48 +34,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Discover
           </button>
-
-          <div className="relative group">
-            <button
-              onMouseEnter={() => setShowTacticalMenu(true)}
-              onClick={() => setShowTacticalMenu(!showTacticalMenu)}
-              className={`hover:text-white transition-all duration-300 flex items-center gap-2 ${location.pathname === '/blog' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
-            >
-              Tactical Guides
-              <svg className={`w-3 h-3 transition-transform ${showTacticalMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-
-            {(showTacticalMenu || true) && (
-              <div
-                onMouseLeave={() => setShowTacticalMenu(false)}
-                className="absolute top-full left-0 mt-2 w-64 bg-[#050505] border border-white/10 p-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300"
-              >
-                <ul className="space-y-4">
-                  <li>
-                    <Link
-                      to="/blog"
-                      className="block hover:text-[#E60000] transition-colors"
-                      onClick={() => setShowTacticalMenu(false)}
-                    >
-                      <span className="block text-white text-[10px] font-black mb-1">STRATEGY 01</span>
-                      The Credit Maximizer
-                    </Link>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => { onViewChange('blog'); setShowTacticalMenu(false); }}
-                      className="block text-left hover:text-[#E60000] transition-colors"
-                    >
-                      <span className="block text-white text-[10px] font-black mb-1">LOG 02</span>
-                      Transmission Log
-                    </button>
-                  </li>
-                </ul>
-              </div>
-            )}
-          </div>
         </div>
 
         <div className="flex items-center gap-4">
