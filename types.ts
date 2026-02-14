@@ -32,6 +32,11 @@ export interface DBAudiobook {
   created_at: string;
 }
 
+export interface AggregatedAudiobook extends Audiobook {
+  votes: number;
+  db_id: string; // To track unique DB entry if needed
+}
+
 export interface AppState {
   view: 'discover' | 'favorites' | 'recent' | 'fav';
   selectedVibe: Vibe | null;

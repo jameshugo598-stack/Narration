@@ -9,9 +9,10 @@ interface BookCardProps {
   isFavorite: boolean;
   onToggleFavorite: (book: Audiobook) => void;
   narrator?: string;
+  votes?: number;
 }
 
-export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFavorite, narrator }) => {
+export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFavorite, narrator, votes }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -27,7 +28,7 @@ export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFa
       if (audio.readyState < 3) {
         setIsBuffering(true);
       }
-      
+
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise
@@ -71,19 +72,19 @@ export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFa
       <div className="relative aspect-[1/1] overflow-hidden bg-[#0a0a0a]">
         {/* Skeleton placeholder that disappears when image loads */}
         {!imageLoaded && <div className="absolute inset-0 bg-[#0a0a0a] animate-pulse"></div>}
-        
-        <img 
-          src={book.artworkUrl100.replace('100x100', '400x400')} 
+
+        <img
+          src={book.artworkUrl100.replace('100x100', '400x400')}
           alt={book.collectionName}
           onLoad={() => setImageLoaded(true)}
           className={`w-full h-full object-cover transition-all duration-700 ${imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-110'} grayscale-[15%] group-hover:grayscale-0 group-hover:scale-105`}
           loading="eager"
         />
-        
+
         {/* Subtle Vignette Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-80 pointer-events-none"></div>
-        
-        <button 
+
+        <button
           onClick={() => onToggleFavorite(book)}
           className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all z-20 ${isFavorite ? 'text-[#E60000] bg-black/60 shadow-[0_0_10px_rgba(230,0,0,0.3)]' : 'text-white bg-black/30 hover:bg-black/60'}`}
         >
@@ -91,7 +92,7 @@ export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFa
         </button>
 
         <div className="absolute bottom-4 left-4 right-4 flex justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-20">
-           <button 
+          <button
             onClick={togglePlay}
             disabled={isBuffering && isPlaying}
             className={`flex items-center gap-2 bg-white text-black px-6 py-2 rounded-full font-bold text-[10px] uppercase tracking-widest hover:bg-[#E60000] hover:text-white transition-all transform active:scale-95 shadow-xl ${isBuffering && isPlaying ? 'opacity-70 cursor-wait' : ''}`}
@@ -106,13 +107,13 @@ export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFa
           </button>
         </div>
 
-        <audio 
-          ref={audioRef} 
-          src={book.previewUrl} 
+        <audio
+          ref={audioRef}
+          src={book.previewUrl}
           onEnded={() => setIsPlaying(false)}
           onWaiting={() => setIsBuffering(true)}
           onPlaying={() => setIsBuffering(false)}
-          onCanPlay={() => { if(isPlaying) setIsBuffering(false); }}
+          onCanPlay={() => { if (isPlaying) setIsBuffering(false); }}
           className="hidden"
           preload="auto"
         />
@@ -125,9 +126,9 @@ export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFa
         <p className="text-[#E60000] text-[9px] font-black uppercase tracking-[0.25em] mb-4 opacity-80">
           Vocalist: {narrator || 'Artist Performance'}
         </p>
-        
+
         <div className="mt-auto space-y-2 pt-2">
-          <a 
+          <a
             href={audibleLink}
             target="_blank"
             rel="noopener noreferrer"
@@ -135,7 +136,7 @@ export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFa
           >
             Acquire on Audible
           </a>
-          <a 
+          <a
             href={book.trackViewUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -143,7 +144,7 @@ export const BookCard: React.FC<BookCardProps> = ({ book, isFavorite, onToggleFa
           >
             Get on iTunes
           </a>
-          <a 
+          <a
             href={book.trackViewUrl}
             target="_blank"
             rel="noopener noreferrer"

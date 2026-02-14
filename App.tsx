@@ -52,6 +52,11 @@ const App: React.FC = () => {
   const [sortBy, setSortBy] = useState<SortOption>('relevance');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [supabaseAudiobooks, setSupabaseAudiobooks] = useState<DBAudiobook[]>([]);
+  const [aggregatedVault, setAggregatedVault] = useState<any[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [vaultSearchQuery, setVaultSearchQuery] = useState('');
+  const [vaultSearchResults, setVaultSearchResults] = useState<Audiobook[]>([]);
+  const [isVaultSearching, setIsVaultSearching] = useState(false);
 
   const debouncedSearchQuery = useDebounce(state.searchQuery, 500);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -66,6 +71,16 @@ const App: React.FC = () => {
 
     const savedRecent = localStorage.getItem('noir_recently_viewed');
     if (savedRecent) setRecentlyViewed(JSON.parse(savedRecent));
+
+    // Handle Client Identity for Voting
+    let cId = localStorage.getItem('noir_client_id');
+    if (!cId) {
+      cId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `user-${Math.random().toString(36).substring(2, 11)}`;
+      localStorage.setItem('noir_client_id', cId);
+    }
+    setUserId(cId);
 
     // Load state from URL params
     const params = new URLSearchParams(location.search);
@@ -101,6 +116,26 @@ const App: React.FC = () => {
       console.error('Error fetching audiobooks:', error);
     } else {
       setSupabaseAudiobooks(data || []);
+
+      // Aggregate for the Wall
+      if (data) {
+        const aggregated = data.reduce((acc: any, curr: DBAudiobook) => {
+          const existing = acc.find((item: any) => item.audiobook_id === curr.audiobook_id);
+          if (existing) {
+            existing.votes += 1;
+          } else {
+            acc.push({
+              ...curr,
+              votes: 1
+            });
+          }
+          return acc;
+        }, []);
+
+        // Sort by votes DESC
+        const sorted = aggregated.sort((a: any, b: any) => b.votes - a.votes);
+        setAggregatedVault(sorted);
+      }
     }
   };
 
@@ -110,34 +145,66 @@ const App: React.FC = () => {
       .on(
         'postgres_changes',
         {
-          event: '*', // Listen for all changes (INSERT, UPDATE, DELETE) for better sink
+          event: '*',
           schema: 'public',
           table: 'user_audiobooks'
         },
         (payload) => {
           console.log('Change received:', payload);
-          fetchSupabaseAudiobooks(); // Refresh full list for simplicity and correct ordering
+          fetchSupabaseAudiobooks();
         }
       )
       .subscribe();
   };
 
   const insertToSupabase = async (book: Audiobook) => {
-    const { error } = await supabase
-      .from('user_audiobooks')
-      .insert([
-        {
-          audiobook_title: book.collectionName,
-          audiobook_author: book.artistName,
-          audiobook_id: book.collectionId.toString()
-        }
-      ]);
+    if (!userId) return;
 
-    if (error) {
-      showToast('Failed to save to Supabase', 'error');
-      console.error(error);
-    } else {
-      showToast('Saved to your vault', 'success');
+    try {
+      // Manual Upsert: Delete previous choice for this user first
+      // This ensures 1 user = 1 vote even if there's no unique constraint on the DB level
+      await supabase
+        .from('user_audiobooks')
+        .delete()
+        .eq('user_id', userId);
+
+      const { error } = await supabase
+        .from('user_audiobooks')
+        .insert([
+          {
+            user_id: userId,
+            audiobook_title: book.collectionName,
+            audiobook_author: book.artistName,
+            audiobook_id: book.collectionId.toString()
+          }
+        ]);
+
+      if (error) {
+        showToast(`Failed: ${error.message}`, 'error');
+        console.error('Supabase Insert Error:', error);
+      } else {
+        showToast('Vault choice updated', 'success');
+        fetchSupabaseAudiobooks();
+      }
+    } catch (err: any) {
+      showToast('Vault communication error', 'error');
+      console.error('Vault Exception:', err);
+    }
+  };
+
+  const searchInVault = async (query: string) => {
+    if (!query.trim()) {
+      setVaultSearchResults([]);
+      return;
+    }
+    setIsVaultSearching(true);
+    try {
+      const results = await searchAudiobooks(query);
+      setVaultSearchResults(results.slice(0, 10)); // Limit to first 10 relevant results
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsVaultSearching(false);
     }
   };
 
@@ -490,7 +557,7 @@ const App: React.FC = () => {
                 />
               )}
 
-              <section className={`max-w-7xl mx-auto px-4 py-20 ${state.view === 'favorites' || state.view === 'recent' ? 'pt-32' : ''}`}>
+              <section className={`max-w-7xl mx-auto px-4 py-20 ${state.view === 'favorites' || state.view === 'recent' || state.view === 'fav' ? 'pt-32' : ''}`}>
                 <div className="flex items-center justify-between mb-12 border-l-4 border-[#E60000] pl-6">
                   <div>
                     <h2 className="text-3xl font-black uppercase oswald tracking-tighter">
@@ -513,40 +580,103 @@ const App: React.FC = () => {
                                 : `${filteredResults.length} results found`}
                     </p>
                   </div>
+                </div>
 
-                  <div className="flex items-center gap-4">
-                    {state.view === 'discover' && hasSearched && filteredResults.length > 0 && (
-                      <>
-                        <select
-                          value={sortBy}
-                          onChange={(e) => setSortBy(e.target.value as SortOption)}
-                          className="bg-[#111] text-white border border-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider focus:ring-1 focus:ring-[#E60000]"
-                          aria-label="Sort results"
-                        >
-                          <option value="relevance">Relevance</option>
-                          <option value="title">Title</option>
-                          <option value="artist">Artist</option>
-                        </select>
+                {state.view === 'fav' && (
+                  <div className="mb-12">
+                    <div className="max-w-xl mx-auto bg-[#111] p-2 rounded-sm border border-white/10 flex items-center gap-2 mb-4">
+                      <div className="relative flex-grow">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                          </svg>
+                        </span>
+                        <input
+                          type="text"
+                          value={vaultSearchQuery}
+                          onChange={(e) => setVaultSearchQuery(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              searchInVault(vaultSearchQuery);
+                            }
+                          }}
+                          placeholder="Search books & press Enter..."
+                          className="w-full bg-transparent border-none text-white px-10 py-3 text-sm focus:ring-0 placeholder:text-white/20"
+                        />
+                      </div>
+                      {vaultSearchQuery && (
                         <button
-                          onClick={handleShare}
-                          className="px-4 py-2 bg-white/5 border border-white/10 text-white text-xs font-bold uppercase tracking-wider hover:bg-white/10 transition-colors"
-                          aria-label="Share search"
+                          onClick={() => { setVaultSearchQuery(''); setVaultSearchResults([]); }}
+                          className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-white transition-colors"
                         >
-                          Share
+                          Clear
                         </button>
-                      </>
+                      )}
+                    </div>
+
+                    {isVaultSearching && (
+                      <div className="flex justify-center py-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#E60000]"></div>
+                      </div>
                     )}
-                    {state.view === 'discover' && hasSearched && (
-                      <button
-                        onClick={handleReset}
-                        className="text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-[#E60000] transition-colors"
-                        aria-label="Reset filters"
-                      >
-                        Reset
-                      </button>
+
+                    {vaultSearchResults.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-20 animate-in fade-in slide-in-from-top-4 duration-500">
+                        {vaultSearchResults.map(book => (
+                          <div key={book.collectionId} onClick={() => handleBookClick(book)} className="cursor-pointer group">
+                            <div className="relative aspect-square mb-4 border border-white/10 overflow-hidden">
+                              <img src={book.artworkUrl100.replace('100x100', '400x400')} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="" />
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <button
+                                  onClick={(e) => { e.stopPropagation(); insertToSupabase(book); setVaultSearchQuery(''); setVaultSearchResults([]); }}
+                                  className="bg-white text-black px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-[#E60000] hover:text-white transition-colors"
+                                >
+                                  Add to Vault
+                                </button>
+                              </div>
+                            </div>
+                            <h4 className="text-xs font-bold uppercase tracking-tight text-white/80 group-hover:text-[#E60000] transition-colors line-clamp-1">{book.collectionName}</h4>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {/* Community Wall */}
+                    {aggregatedVault.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {aggregatedVault.map((entry) => {
+                          const book: Audiobook = {
+                            collectionId: parseInt(entry.audiobook_id),
+                            collectionName: entry.audiobook_title,
+                            artistName: entry.audiobook_author || '',
+                            artworkUrl100: '', // No longer stored in DB
+                            description: '',    // No longer stored in DB
+                            previewUrl: '',
+                            primaryGenreName: '',
+                            trackViewUrl: ''
+                          };
+
+                          return (
+                            <div key={entry.audiobook_id} className="relative group p-6 bg-[#0a0a0a] border border-white/5 hover:border-[#E60000]/40 transition-colors">
+                              <div className="flex flex-col gap-2">
+                                <div className="flex justify-between items-start">
+                                  <h4 className="text-sm font-black uppercase tracking-tight text-white/90 group-hover:text-[#E60000] transition-colors">{entry.audiobook_title}</h4>
+                                  <div className="bg-[#E60000] text-white px-2 py-0.5 text-[8px] font-black uppercase tracking-widest">
+                                    {entry.votes}
+                                  </div>
+                                </div>
+                                <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{entry.audiobook_author}</p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="text-center py-20 border border-white/5 bg-[#050505] rounded-sm">
+                        <p className="text-white/20 text-xs uppercase tracking-[0.2em] font-bold">The Vault is currently empty. Add the first discovery.</p>
+                      </div>
                     )}
                   </div>
-                </div>
+                )}
 
                 {isLoading ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
@@ -615,54 +745,24 @@ const App: React.FC = () => {
                       </div>
                     )}
                   </>
-                ) : state.view === 'fav' ? (
-                  <div className="overflow-x-auto border border-white/10 bg-[#050505]">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-white/10 bg-white/5">
-                          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#E60000]">Ref ID</th>
-                          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#E60000]">Title</th>
-                          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#E60000]">Author</th>
-                          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#E60000] text-right">Added</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/5">
-                        {supabaseAudiobooks.length > 0 ? (
-                          supabaseAudiobooks.map((book) => (
-                            <tr key={book.id} className="hover:bg-white/5 transition-colors group">
-                              <td className="px-6 py-4 font-mono text-[10px] text-white/40 uppercase">
-                                {book.audiobook_id || '---'}
-                              </td>
-                              <td className="px-6 py-4">
-                                <span className="text-sm font-bold uppercase tracking-tight group-hover:text-[#E60000] transition-colors">
-                                  {book.audiobook_title}
-                                </span>
-                              </td>
-                              <td className="px-6 py-4">
-                                <span className="text-xs text-white/60 uppercase tracking-widest font-medium">
-                                  {book.audiobook_author || 'Unknown'}
-                                </span>
-                              </td>
-                              <td className="px-6 py-4 text-right">
-                                <span className="text-[10px] text-white/30 uppercase font-bold">
-                                  {new Date(book.created_at).toLocaleDateString()}
-                                </span>
-                              </td>
-                            </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan={4} className="px-6 py-12 text-center text-white/20 text-xs uppercase tracking-[0.3em] font-bold">
-                              No records found in the vault
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
+                ) : state.view === 'recent' && recentlyViewed.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-x-8 gap-y-12">
+                    {recentlyViewed.slice(0, visibleCount).map((book) => (
+                      <div key={book.collectionId} onClick={() => handleBookClick(book)} className="cursor-pointer">
+                        <BookCard
+                          book={book}
+                          isFavorite={favorites.some(f => f.collectionId === book.collectionId)}
+                          onToggleFavorite={(e) => {
+                            e.stopPropagation();
+                            toggleFavorite(book);
+                          }}
+                        />
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <EmptyState
-                    isInitial={!hasSearched && state.view !== 'favorites' && state.view !== 'recent'}
+                    isInitial={!hasSearched && state.view !== 'favorites' && state.view !== 'recent' && state.view !== 'fav'}
                     onReset={handleReset}
                     searchHistory={state.view === 'discover' ? searchHistory : []}
                     onSelectFromHistory={(query) => {
