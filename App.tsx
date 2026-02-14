@@ -11,7 +11,9 @@ import { searchAudiobooks } from './services/itunesService';
 import { Audiobook, AppState, Vibe } from './types';
 import { NARRATORS, VIBE_KEYWORDS, POPULAR_BOOK_SEARCH_TERMS, POPULAR_AUTHORS } from './constants';
 import { useDebounce } from './hooks/useDebounce';
-import { Analytics } from "@vercel/analytics/react"
+import { Analytics } from "@vercel/analytics/react";
+import { supabase } from './supabase';
+import { DBAudiobook } from './types';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -27,7 +29,7 @@ const App: React.FC = () => {
   const location = useLocation();
 
   const [state, setState] = useState<AppState>({
-    view: 'discover',
+    view: 'fav',
     selectedVibe: null,
     selectedGenre: 'All Genres',
     searchQuery: '',
@@ -49,6 +51,7 @@ const App: React.FC = () => {
   const [toast, setToast] = useState<ToastState | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>('relevance');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [supabaseAudiobooks, setSupabaseAudiobooks] = useState<DBAudiobook[]>([]);
 
   const debouncedSearchQuery = useDebounce(state.searchQuery, 500);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -69,15 +72,74 @@ const App: React.FC = () => {
     const vibe = params.get('vibe') as Vibe | null;
     const genre = params.get('genre');
     const query = params.get('q');
-    if (vibe || genre || query) {
+    const view = params.get('view') as any;
+    if (vibe || genre || query || view) {
       setState(prev => ({
         ...prev,
-        selectedVibe: vibe,
-        selectedGenre: genre || 'All Genres',
-        searchQuery: query || ''
+        selectedVibe: vibe || prev.selectedVibe,
+        selectedGenre: genre || prev.selectedGenre,
+        searchQuery: query || prev.searchQuery,
+        view: (view === 'discover' || view === 'favorites' || view === 'recent' || view === 'fav') ? view : prev.view
       }));
     }
+
+    fetchSupabaseAudiobooks();
+    const subscription = subscribeToAudiobooks();
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
+
+  const fetchSupabaseAudiobooks = async () => {
+    const { data, error } = await supabase
+      .from('user_audiobooks')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching audiobooks:', error);
+    } else {
+      setSupabaseAudiobooks(data || []);
+    }
+  };
+
+  const subscribeToAudiobooks = () => {
+    return supabase
+      .channel('audiobooks')
+      .on(
+        'postgres_changes',
+        {
+          event: '*', // Listen for all changes (INSERT, UPDATE, DELETE) for better sink
+          schema: 'public',
+          table: 'user_audiobooks'
+        },
+        (payload) => {
+          console.log('Change received:', payload);
+          fetchSupabaseAudiobooks(); // Refresh full list for simplicity and correct ordering
+        }
+      )
+      .subscribe();
+  };
+
+  const insertToSupabase = async (book: Audiobook) => {
+    const { error } = await supabase
+      .from('user_audiobooks')
+      .insert([
+        {
+          audiobook_title: book.collectionName,
+          audiobook_author: book.artistName,
+          audiobook_id: book.collectionId.toString()
+        }
+      ]);
+
+    if (error) {
+      showToast('Failed to save to Supabase', 'error');
+      console.error(error);
+    } else {
+      showToast('Saved to your vault', 'success');
+    }
+  };
 
   // Save to localStorage
   useEffect(() => {
@@ -99,10 +161,11 @@ const App: React.FC = () => {
       if (state.selectedVibe) params.set('vibe', state.selectedVibe);
       if (state.selectedGenre && state.selectedGenre !== 'All Genres') params.set('genre', state.selectedGenre);
       if (state.searchQuery) params.set('q', state.searchQuery);
+      if (state.view !== 'fav') params.set('view', state.view);
       const search = params.toString() ? `?${params.toString()}` : '';
       navigate({ pathname: '/', search }, { replace: true });
     }
-  }, [state.selectedVibe, state.selectedGenre, state.searchQuery, navigate, location.pathname]);
+  }, [state.selectedVibe, state.selectedGenre, state.searchQuery, state.view, navigate, location.pathname]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -134,12 +197,15 @@ const App: React.FC = () => {
     setFavorites(prev => {
       const isFav = prev.find(b => b.collectionId === book.collectionId);
       if (isFav) {
-        showToast('Removed from favorites', 'success');
+        showToast('Removed from local favorites', 'success');
         return prev.filter(b => b.collectionId !== book.collectionId);
       }
-      showToast('Added to favorites', 'success');
+      showToast('Added to local favorites', 'success');
       return [...prev, book];
     });
+
+    // Also save to Supabase vault
+    insertToSupabase(book);
   };
 
   const addToRecentlyViewed = (book: Audiobook) => {
@@ -352,12 +418,14 @@ const App: React.FC = () => {
     ? favorites
     : currentView === 'recent'
       ? recentlyViewed.slice(0, visibleCount)
-      : filteredResults.slice(0, visibleCount);
+      : currentView === 'fav'
+        ? [] // We'll handle fav view separately as it's a 'table'
+        : filteredResults.slice(0, visibleCount);
 
   const hasMore = currentView === 'discover' && filteredResults.length > visibleCount;
 
   const handleViewChange = (v: any) => {
-    if (v === 'discover' || v === 'favorites' || v === 'recent') {
+    if (v === 'discover' || v === 'favorites' || v === 'recent' || v === 'fav') {
       setState(prev => ({ ...prev, view: v }));
       if (location.pathname !== '/') {
         navigate('/');
@@ -392,7 +460,7 @@ const App: React.FC = () => {
       <Navbar
         onViewChange={handleViewChange}
         currentView={currentView}
-        favoritesCount={favorites.length}
+        favoritesCount={supabaseAudiobooks.length} // Show Supabase count in Navbar
         recentlyViewedCount={recentlyViewed.length}
       />
 
@@ -426,20 +494,23 @@ const App: React.FC = () => {
                 <div className="flex items-center justify-between mb-12 border-l-4 border-[#E60000] pl-6">
                   <div>
                     <h2 className="text-3xl font-black uppercase oswald tracking-tighter">
-                      {state.view === 'favorites' ? 'Your Saved Vault' :
-                        state.view === 'recent' ? 'Recently Viewed' :
-                          hasSearched ? 'Discovery Results' : 'Begin Discovery'}
+                      {state.view === 'fav' ? 'The Vault' :
+                        state.view === 'favorites' ? 'Your Saved Vault' :
+                          state.view === 'recent' ? 'Recently Viewed' :
+                            hasSearched ? 'Discovery Results' : 'Begin Discovery'}
                     </h2>
                     <p className="text-white/40 text-xs uppercase tracking-[0.3em] mt-1 font-bold">
-                      {state.view === 'favorites'
-                        ? 'Curated Collection'
-                        : state.view === 'recent'
-                          ? 'Your Recent Explorations'
-                          : state.selectedVibe
-                            ? `Vibe Filter: ${state.selectedVibe}`
-                            : !hasSearched
-                              ? 'Select filters and hit search'
-                              : `${filteredResults.length} results found`}
+                      {state.view === 'fav'
+                        ? 'Real-time Collective'
+                        : state.view === 'favorites'
+                          ? 'Curated Collection'
+                          : state.view === 'recent'
+                            ? 'Your Recent Explorations'
+                            : state.selectedVibe
+                              ? `Vibe Filter: ${state.selectedVibe}`
+                              : !hasSearched
+                                ? 'Select filters and hit search'
+                                : `${filteredResults.length} results found`}
                     </p>
                   </div>
 
@@ -544,6 +615,51 @@ const App: React.FC = () => {
                       </div>
                     )}
                   </>
+                ) : state.view === 'fav' ? (
+                  <div className="overflow-x-auto border border-white/10 bg-[#050505]">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-white/10 bg-white/5">
+                          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#E60000]">Ref ID</th>
+                          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#E60000]">Title</th>
+                          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#E60000]">Author</th>
+                          <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#E60000] text-right">Added</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5">
+                        {supabaseAudiobooks.length > 0 ? (
+                          supabaseAudiobooks.map((book) => (
+                            <tr key={book.id} className="hover:bg-white/5 transition-colors group">
+                              <td className="px-6 py-4 font-mono text-[10px] text-white/40 uppercase">
+                                {book.audiobook_id || '---'}
+                              </td>
+                              <td className="px-6 py-4">
+                                <span className="text-sm font-bold uppercase tracking-tight group-hover:text-[#E60000] transition-colors">
+                                  {book.audiobook_title}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4">
+                                <span className="text-xs text-white/60 uppercase tracking-widest font-medium">
+                                  {book.audiobook_author || 'Unknown'}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 text-right">
+                                <span className="text-[10px] text-white/30 uppercase font-bold">
+                                  {new Date(book.created_at).toLocaleDateString()}
+                                </span>
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={4} className="px-6 py-12 text-center text-white/20 text-xs uppercase tracking-[0.3em] font-bold">
+                              No records found in the vault
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 ) : (
                   <EmptyState
                     isInitial={!hasSearched && state.view !== 'favorites' && state.view !== 'recent'}

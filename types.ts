@@ -23,8 +23,17 @@ export interface Audiobook {
   narratorName?: string; // We'll try to extract or match this
 }
 
+export interface DBAudiobook {
+  id: string;
+  user_id?: string;
+  audiobook_title: string;
+  audiobook_author?: string;
+  audiobook_id?: string;
+  created_at: string;
+}
+
 export interface AppState {
-  view: 'discover' | 'favorites' | 'recent';
+  view: 'discover' | 'favorites' | 'recent' | 'fav';
   selectedVibe: Vibe | null;
   selectedGenre: string | null;
   searchQuery: string;
