@@ -12,17 +12,27 @@ export const searchAudiobooks = async (term: string, genre: string | null = null
 
   // Use a slightly larger limit to allow for post-filtering
   const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=audiobook&limit=50`;
-  
+
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error('Network response was not ok');
     const data = await response.json();
-    
-    let results: Audiobook[] = data.results || [];
+
+    // Map results safely
+    let results: Audiobook[] = (data.results || []).map((r: any) => ({
+      collectionId: r.collectionId,
+      artistName: r.artistName,
+      collectionName: r.trackName || r.collectionName,
+      artworkUrl100: r.artworkUrl100 ? r.artworkUrl100.replace('100x100', '600x600') : 'https://via.placeholder.com/300x300?text=No+Cover',
+      previewUrl: r.previewUrl,
+      primaryGenreName: r.primaryGenreName,
+      trackViewUrl: r.trackViewUrl,
+      description: r.description
+    }));
 
     // Strict Genre Filtering
     if (genre && genre !== 'All Genres') {
-      results = results.filter(book => 
+      results = results.filter(book =>
         book.primaryGenreName?.toLowerCase().includes(genre.toLowerCase())
       );
     }

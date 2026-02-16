@@ -8,12 +8,12 @@ import { EmptyState } from './components/EmptyState';
 import { BookDetailsModal } from './components/BookDetailsModal';
 import { Toast } from './components/Toast';
 import { searchAudiobooks } from './services/itunesService';
-import { Audiobook, AppState, Vibe } from './types';
+import { Audiobook, AppState, Vibe, DBAudiobook } from './types';
 import { NARRATORS, VIBE_KEYWORDS, POPULAR_BOOK_SEARCH_TERMS, POPULAR_AUTHORS } from './constants';
 import { useDebounce } from './hooks/useDebounce';
 import { Analytics } from "@vercel/analytics/react";
 import { supabase } from './supabase';
-import { DBAudiobook } from './types';
+import { SkeletonGrid } from './components/Skeleton';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -57,6 +57,8 @@ const App: React.FC = () => {
   const [vaultSearchQuery, setVaultSearchQuery] = useState('');
   const [vaultSearchResults, setVaultSearchResults] = useState<Audiobook[]>([]);
   const [isVaultSearching, setIsVaultSearching] = useState(false);
+  const [isVaultLoading, setIsVaultLoading] = useState(false);
+  const [userVote, setUserVote] = useState<string | null>(null); // To track which book this device voted for
 
   const debouncedSearchQuery = useDebounce(state.searchQuery, 500);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -102,80 +104,119 @@ const App: React.FC = () => {
     const subscription = subscribeToAudiobooks();
 
     return () => {
-      subscription.unsubscribe();
+      if (subscription) subscription.unsubscribe();
     };
   }, []);
 
   const fetchSupabaseAudiobooks = async () => {
-    const { data, error } = await supabase
-      .from('user_audiobooks')
-      .select('*')
-      .order('created_at', { ascending: false });
+    if (!supabase) return;
+    setIsVaultLoading(true);
 
-    if (error) {
-      console.error('Error fetching audiobooks:', error);
-    } else {
-      setSupabaseAudiobooks(data || []);
+    try {
+      const { data, error } = await supabase
+        .from('audiobooks_with_votes')
+        .select('*')
+        .order('votes', { ascending: false })
+        .order('created_at', { ascending: false });
 
-      // Aggregate for the Wall
-      if (data) {
-        const aggregated = data.reduce((acc: any, curr: DBAudiobook) => {
-          const existing = acc.find((item: any) => item.audiobook_id === curr.audiobook_id);
-          if (existing) {
-            existing.votes += 1;
-          } else {
-            acc.push({
-              ...curr,
-              votes: 1
-            });
-          }
-          return acc;
-        }, []);
+      if (error) {
+        console.error('Error fetching audiobooks:', error);
+        showToast('Error loading vault', 'error');
+      } else {
+        setSupabaseAudiobooks(data || []);
+        setAggregatedVault(data || []);
 
-        // Sort by votes DESC
-        const sorted = aggregated.sort((a: any, b: any) => b.votes - a.votes);
-        setAggregatedVault(sorted);
+        // Also fetch if this user has a vote
+        const { data: voteData } = await supabase
+          .from('votes')
+          .select('audiobook_id')
+          .eq('user_id', userId)
+          .single();
+
+        setUserVote(voteData?.audiobook_id || null);
       }
+    } finally {
+      setIsVaultLoading(false);
     }
   };
 
   const subscribeToAudiobooks = () => {
-    return supabase
-      .channel('audiobooks')
+    if (!supabase) return null;
+
+    // Recommended: subscribe to underlying tables for real-time updates
+    const channel = supabase
+      .channel('public:audiobooks_updates')
       .on(
         'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'user_audiobooks'
-        },
+        { event: 'INSERT', schema: 'public', table: 'user_audiobooks' },
         (payload) => {
-          console.log('Change received:', payload);
+          console.log('New audiobook added:', payload);
+          fetchSupabaseAudiobooks();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'votes' },
+        (payload) => {
+          console.log('New vote recorded:', payload);
+          fetchSupabaseAudiobooks();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'votes' },
+        () => {
+          fetchSupabaseAudiobooks();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'user_audiobooks' },
+        () => {
           fetchSupabaseAudiobooks();
         }
       )
       .subscribe();
+
+    return channel;
   };
 
   const insertToSupabase = async (book: Audiobook) => {
-    if (!userId) return;
+    // Check for duplicates client-side
+    const isDuplicate = aggregatedVault.some(item =>
+      item.audiobook_title.toLowerCase() === book.collectionName.toLowerCase() &&
+      item.author.toLowerCase() === book.artistName.toLowerCase()
+    );
+
+    if (isDuplicate) {
+      showToast('Already in list. Adding a vote instead!', 'info');
+      const existingBook = aggregatedVault.find(item =>
+        item.audiobook_title.toLowerCase() === book.collectionName.toLowerCase() &&
+        item.author.toLowerCase() === book.artistName.toLowerCase()
+      );
+      if (existingBook) {
+        handleVote(existingBook.id);
+      }
+      return;
+    }
+
+    if (!supabase) {
+      showToast('Supabase not configured', 'error');
+      return;
+    }
 
     try {
-      // Manual Upsert: Delete previous choice for this user first
-      // This ensures 1 user = 1 vote even if there's no unique constraint on the DB level
-      await supabase
-        .from('user_audiobooks')
-        .delete()
-        .eq('user_id', userId);
+      const amazonUrl = `https://www.amazon.com/s?k=${encodeURIComponent(book.collectionName + ' audiobook')}&tag=${import.meta.env.VITE_AMAZON_AFFILIATE_TAG}`;
 
       const { error } = await supabase
         .from('user_audiobooks')
         .insert([
           {
-            user_id: userId,
             audiobook_title: book.collectionName,
-            audiobook_author: book.artistName,
-            audiobook_id: book.collectionId.toString()
+            author: book.artistName,
+            cover_url: book.artworkUrl100,
+            amazon_url: amazonUrl,
+            added_by: userId
           }
         ]);
 
@@ -183,12 +224,60 @@ const App: React.FC = () => {
         showToast(`Failed: ${error.message}`, 'error');
         console.error('Supabase Insert Error:', error);
       } else {
-        showToast('Vault choice updated', 'success');
-        fetchSupabaseAudiobooks();
+        showToast('Added to live list', 'success');
+        fetchSupabaseAudiobooks(); // Immediate feedback for the user
       }
     } catch (err: any) {
       showToast('Vault communication error', 'error');
       console.error('Vault Exception:', err);
+    }
+  };
+
+  const handleVote = async (audiobookId: string) => {
+    if (!supabase) {
+      showToast('Supabase not configured', 'error');
+      return;
+    }
+
+    try {
+      // Enforce 1 vote total per device using UNIQUE constraint on user_id
+      const { error } = await supabase
+        .from('votes')
+        .upsert(
+          { audiobook_id: audiobookId, user_id: userId },
+          { onConflict: 'user_id' }
+        );
+
+      if (error) {
+        showToast(`Vote failed: ${error.message}`, 'error');
+      } else {
+        showToast('Vote recorded!', 'success');
+        fetchSupabaseAudiobooks(); // Immediate feedback for the user
+      }
+    } catch (err) {
+      console.error('Vote Error:', err);
+      showToast('Vote communication error', 'error');
+    }
+  };
+
+  const removeFromVault = async (audiobookId: string) => {
+    if (!supabase) return;
+
+    try {
+      const { error } = await supabase
+        .from('user_audiobooks')
+        .delete()
+        .eq('id', audiobookId)
+        .eq('added_by', userId);
+
+      if (error) {
+        showToast(`Removal failed: ${error.message}`, 'error');
+      } else {
+        showToast('Removed from Vault', 'info');
+      }
+    } catch (err) {
+      console.error('Remove Error:', err);
+      showToast('Error removing book', 'error');
     }
   };
 
@@ -200,7 +289,7 @@ const App: React.FC = () => {
     setIsVaultSearching(true);
     try {
       const results = await searchAudiobooks(query);
-      setVaultSearchResults(results.slice(0, 10)); // Limit to first 10 relevant results
+      setVaultSearchResults(results.slice(0, 10));
     } catch (err) {
       console.error(err);
     } finally {
@@ -641,31 +730,33 @@ const App: React.FC = () => {
                       </div>
                     )}
                     {/* Community Wall */}
-                    {aggregatedVault.length > 0 ? (
+                    {isVaultLoading ? (
+                      <SkeletonGrid count={4} />
+                    ) : aggregatedVault.length > 0 ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                         {aggregatedVault.map((entry) => {
                           const book: Audiobook = {
-                            collectionId: parseInt(entry.audiobook_id),
+                            collectionId: 0, // Placeholder as we use DB ID for primary actions in Vault
                             collectionName: entry.audiobook_title,
-                            artistName: entry.audiobook_author || '',
-                            artworkUrl100: '', // No longer stored in DB
-                            description: '',    // No longer stored in DB
+                            artistName: entry.author || '',
+                            artworkUrl100: entry.cover_url || 'https://via.placeholder.com/600x600?text=No+Cover',
                             previewUrl: '',
-                            primaryGenreName: '',
-                            trackViewUrl: ''
+                            primaryGenreName: 'Vault entry',
+                            trackViewUrl: entry.amazon_url || ''
                           };
 
                           return (
-                            <div key={entry.audiobook_id} className="relative group p-6 bg-[#0a0a0a] border border-white/5 hover:border-[#E60000]/40 transition-colors">
-                              <div className="flex flex-col gap-2">
-                                <div className="flex justify-between items-start">
-                                  <h4 className="text-sm font-black uppercase tracking-tight text-white/90 group-hover:text-[#E60000] transition-colors">{entry.audiobook_title}</h4>
-                                  <div className="bg-[#E60000] text-white px-2 py-0.5 text-[8px] font-black uppercase tracking-widest">
-                                    {entry.votes}
-                                  </div>
-                                </div>
-                                <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{entry.audiobook_author}</p>
-                              </div>
+                            <div key={entry.id} className="relative">
+                              <BookCard
+                                book={book}
+                                isFavorite={false}
+                                onToggleFavorite={() => handleVote(entry.id)}
+                                votes={entry.votes}
+                                narrator={entry.author}
+                                isOwner={entry.added_by === userId}
+                                onRemove={() => removeFromVault(entry.id)}
+                                hasVoted={userVote === entry.id}
+                              />
                             </div>
                           );
                         })}
@@ -679,21 +770,7 @@ const App: React.FC = () => {
                 )}
 
                 {isLoading ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
-                    {[...Array(8)].map((_, i) => (
-                      <div key={i} className="flex flex-col bg-[#050505] border border-white/5 overflow-hidden animate-pulse">
-                        <div className="aspect-square bg-[#0a0a0a]"></div>
-                        <div className="p-5 space-y-4">
-                          <div className="h-5 bg-[#111] rounded w-3/4"></div>
-                          <div className="h-2 bg-[#111] rounded w-1/2"></div>
-                          <div className="space-y-2 pt-4">
-                            <div className="h-10 bg-[#111] rounded w-full"></div>
-                            <div className="h-2 bg-[#111] rounded w-1/3 mx-auto"></div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <SkeletonGrid count={8} />
                 ) : displayedBooks.length > 0 ? (
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-x-8 gap-y-12">
@@ -721,10 +798,7 @@ const App: React.FC = () => {
                             <BookCard
                               book={book}
                               isFavorite={favorites.some(f => f.collectionId === book.collectionId)}
-                              onToggleFavorite={(e) => {
-                                e.stopPropagation();
-                                toggleFavorite(book);
-                              }}
+                              onToggleFavorite={toggleFavorite}
                               narrator={matchedNarrator?.name}
                             />
                           </div>
@@ -752,10 +826,7 @@ const App: React.FC = () => {
                         <BookCard
                           book={book}
                           isFavorite={favorites.some(f => f.collectionId === book.collectionId)}
-                          onToggleFavorite={(e) => {
-                            e.stopPropagation();
-                            toggleFavorite(book);
-                          }}
+                          onToggleFavorite={toggleFavorite}
                         />
                       </div>
                     ))}

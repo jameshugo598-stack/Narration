@@ -13,28 +13,28 @@ export interface Narrator {
 
 export interface Audiobook {
   collectionId: number;
-  artistName: string; // This is often the Author in iTunes, but we'll use it to find narrators
-  collectionName: string; // Title
+  artistName: string;
+  collectionName: string;
   artworkUrl100: string;
   previewUrl: string;
   primaryGenreName: string;
   trackViewUrl: string;
-  description: string;
-  narratorName?: string; // We'll try to extract or match this
+  description?: string;
 }
 
 export interface DBAudiobook {
   id: string;
-  user_id?: string;
   audiobook_title: string;
-  audiobook_author?: string;
-  audiobook_id?: string;
+  author: string;
+  cover_url: string;
+  amazon_url: string;
+  added_by: string; // Device/User tracking
   created_at: string;
+  votes?: number; // From view
 }
 
-export interface AggregatedAudiobook extends Audiobook {
+export interface AggregatedAudiobook extends DBAudiobook {
   votes: number;
-  db_id: string; // To track unique DB entry if needed
 }
 
 export interface AppState {
