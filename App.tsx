@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
@@ -55,7 +54,6 @@ const App: React.FC = () => {
   const debouncedSearchQuery = useDebounce(state.searchQuery, 500);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Load data from localStorage on mount
   useEffect(() => {
     const savedFavorites = localStorage.getItem('noir_favorites');
     if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
@@ -66,7 +64,6 @@ const App: React.FC = () => {
     const savedRecent = localStorage.getItem('noir_recently_viewed');
     if (savedRecent) setRecentlyViewed(JSON.parse(savedRecent));
 
-    // Load state from URL params
     const params = new URLSearchParams(location.search);
     const vibe = params.get('vibe') as Vibe | null;
     const genre = params.get('genre');
@@ -83,7 +80,6 @@ const App: React.FC = () => {
     }
   }, []);
 
-  // Save to localStorage
   useEffect(() => {
     localStorage.setItem('noir_favorites', JSON.stringify(favorites));
   }, [favorites]);
@@ -96,7 +92,6 @@ const App: React.FC = () => {
     localStorage.setItem('noir_recently_viewed', JSON.stringify(recentlyViewed.slice(0, 20)));
   }, [recentlyViewed]);
 
-  // Update URL when state changes
   useEffect(() => {
     if (location.pathname === '/') {
       const params = new URLSearchParams();
@@ -109,7 +104,6 @@ const App: React.FC = () => {
     }
   }, [state.selectedVibe, state.selectedGenre, state.searchQuery, state.view, navigate, location.pathname]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -124,7 +118,6 @@ const App: React.FC = () => {
         searchInputRef.current?.focus();
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedBook, hasSearched]);
@@ -182,7 +175,6 @@ const App: React.FC = () => {
         if (state.selectedVibe) {
           const matchingNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!));
           searchTerms.push(...matchingNarrators.slice(0, 3).map(n => n.name));
-
           const vibeKeywords = VIBE_KEYWORDS[state.selectedVibe] || [];
           const matchingBooks = POPULAR_BOOK_SEARCH_TERMS.filter(book =>
             vibeKeywords.some(kw => book.toLowerCase().includes(kw))
@@ -196,14 +188,12 @@ const App: React.FC = () => {
       } else if (state.selectedVibe) {
         const matchingNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!));
         searchTerms = matchingNarrators.map(n => n.name);
-
         const vibeKeywords = VIBE_KEYWORDS[state.selectedVibe] || [];
         const matchingBooks = POPULAR_BOOK_SEARCH_TERMS.filter(book =>
           vibeKeywords.some(kw => book.toLowerCase().includes(kw))
         );
         searchTerms.push(...matchingBooks.slice(0, 3));
         searchTerms.push(state.selectedVibe);
-
         if (searchTerms.length === 0) searchTerms = [state.selectedVibe];
       } else if (state.selectedGenre !== 'All Genres') {
         searchTerms = [state.selectedGenre];
@@ -222,12 +212,10 @@ const App: React.FC = () => {
       const resSets = await Promise.all(promises);
       finalResults = resSets.flat();
 
-      // Apply vibe filtering
       if (state.selectedVibe) {
         const vibeNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!)).map(n => n.name.toLowerCase());
         const specificKeywords = VIBE_KEYWORDS[state.selectedVibe] || [];
         const matchKeywords = [state.selectedVibe.toLowerCase(), ...specificKeywords];
-
         finalResults = finalResults.filter(book => {
           const content = (book.collectionName + ' ' + (book.description || '') + ' ' + book.artistName).toLowerCase();
           const matchesNarrator = vibeNarrators.some(name => content.includes(name));
@@ -236,7 +224,6 @@ const App: React.FC = () => {
         });
       }
 
-      // Apply genre filtering
       if (state.selectedGenre && state.selectedGenre !== 'All Genres') {
         finalResults = finalResults.filter(book => {
           const genreMatch = book.primaryGenreName?.toLowerCase().includes(state.selectedGenre!.toLowerCase());
@@ -246,7 +233,6 @@ const App: React.FC = () => {
         });
       }
 
-      // Apply search query filtering
       if (state.searchQuery) {
         const queryLower = state.searchQuery.toLowerCase();
         finalResults = finalResults.filter(book => {
@@ -255,7 +241,6 @@ const App: React.FC = () => {
         });
       }
 
-      // Apply advanced filters
       if (state.advancedFilters.gender !== 'Any') {
         const genderNarrators = NARRATORS.filter(n => n.gender === state.advancedFilters.gender).map(n => n.name.toLowerCase());
         finalResults = finalResults.filter(book => {
@@ -272,7 +257,6 @@ const App: React.FC = () => {
         });
       }
 
-      // Unique results
       const uniqueMap = new Map();
       finalResults.forEach(item => uniqueMap.set(item.collectionId, item));
       const uniqueResults = Array.from(uniqueMap.values()) as Audiobook[];
@@ -292,10 +276,8 @@ const App: React.FC = () => {
     }
   }, [state.searchQuery, state.selectedVibe, state.selectedGenre, state.advancedFilters]);
 
-  // Apply sorting
   useEffect(() => {
     let sorted = [...results];
-
     switch (sortBy) {
       case 'title':
         sorted.sort((a, b) => a.collectionName.localeCompare(b.collectionName));
@@ -307,7 +289,6 @@ const App: React.FC = () => {
       default:
         break;
     }
-
     setFilteredResults(sorted);
   }, [results, sortBy]);
 
@@ -354,9 +335,7 @@ const App: React.FC = () => {
     ? favorites
     : currentView === 'recent'
       ? recentlyViewed.slice(0, visibleCount)
-      : currentView === 'blog'
-        ? []
-        : filteredResults.slice(0, visibleCount);
+      : filteredResults.slice(0, visibleCount);
 
   const hasMore = currentView === 'discover' && filteredResults.length > visibleCount;
 
@@ -404,6 +383,8 @@ const App: React.FC = () => {
         <Routes>
           <Route path="/" element={
             <>
+              {state.view === 'blog' && <BlogPage />}
+
               {state.view === 'discover' && (
                 <Hero
                   selectedVibe={state.selectedVibe}
@@ -424,10 +405,6 @@ const App: React.FC = () => {
                   onToggleAdvancedFilters={() => setShowAdvancedFilters(!showAdvancedFilters)}
                   inputRef={searchInputRef}
                 />
-              )}
-
-              {state.view === 'blog' && (
-                <BlogPage />
               )}
 
               {state.view !== 'blog' && (
@@ -463,7 +440,6 @@ const App: React.FC = () => {
                             book.description?.toLowerCase().includes(n.name.toLowerCase()) ||
                             book.artistName.toLowerCase().includes(n.name.toLowerCase())
                           );
-
                           return (
                             <div
                               key={book.collectionId}
@@ -497,7 +473,7 @@ const App: React.FC = () => {
                             className="group relative px-12 py-4 bg-white text-black font-black uppercase tracking-[0.3em] text-xs oswald hover:bg-[#E60000] hover:text-white transition-all duration-300"
                             aria-label="Load more results"
                           >
-                            Load More Results
+                            {'Load More Results'}
                             <span className="ml-4 opacity-30 group-hover:opacity-100">{'→'}</span>
                           </button>
                         </div>
