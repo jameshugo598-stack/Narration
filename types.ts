@@ -22,23 +22,15 @@ export interface Audiobook {
   description?: string;
 }
 
-export interface DBAudiobook {
+export interface BlogPost {
   id: string;
-  audiobook_title: string;
-  author: string;
-  cover_url: string;
-  amazon_url: string;
-  added_by: string; // Device/User tracking
-  created_at: string;
-  votes?: number; // From view
-}
-
-export interface AggregatedAudiobook extends DBAudiobook {
-  votes: number;
+  date: string;
+  title: string;
+  body: string;
 }
 
 export interface AppState {
-  view: 'discover' | 'favorites' | 'recent' | 'fav';
+  view: 'discover' | 'favorites' | 'recent' | 'blog';
   selectedVibe: Vibe | null;
   selectedGenre: string | null;
   searchQuery: string;

@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
 interface NavbarProps {
-  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'fav') => void;
+  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog') => void;
   currentView: string;
   favoritesCount: number;
   recentlyViewedCount?: number;
@@ -22,17 +22,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 border-b border-white/10 backdrop-blur-md" role="navigation" aria-label="Main navigation">
       <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
-        <Link to="/" className="cursor-pointer" onClick={() => onViewChange('fav')} aria-label="Go to home">
+        <Link to="/" className="cursor-pointer" onClick={() => onViewChange('blog')} aria-label="Go to home">
           <Logo />
         </Link>
 
         <div className="hidden md:flex items-center gap-12 font-semibold uppercase text-xs tracking-widest text-white/70">
           <button
-            onClick={() => onViewChange('fav')}
-            className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'fav' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
-            aria-label="View favorite audiobooks"
+            onClick={() => onViewChange('blog')}
+            className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'blog' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
+            aria-label="View blog"
           >
-            Fav
+            Blog
           </button>
           <button
             onClick={() => onViewChange('discover')}
