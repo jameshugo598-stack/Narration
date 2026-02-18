@@ -27,6 +27,8 @@ export interface BlogPost {
   date: string;
   title: string;
   body: string;
+  bookSearchTerm?: string;
+  audibleUrl?: string;
 }
 
 export interface AppState {
