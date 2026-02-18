@@ -9,10 +9,6 @@ interface BookCardProps {
   isFavorite: boolean;
   onToggleFavorite: (book: Audiobook) => void;
   narrator?: string;
-  votes?: number;
-  hasVoted?: boolean;
-  isOwner?: boolean;
-  onRemove?: () => void;
 }
 
 export const BookCard: React.FC<BookCardProps> = ({
@@ -20,10 +16,6 @@ export const BookCard: React.FC<BookCardProps> = ({
   isFavorite,
   onToggleFavorite,
   narrator,
-  votes,
-  hasVoted,
-  isOwner,
-  onRemove
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
@@ -139,27 +131,6 @@ export const BookCard: React.FC<BookCardProps> = ({
           <h3 className="font-bold text-base text-white line-clamp-2 group-hover:text-[#E60000] transition-colors leading-tight tracking-tight flex-grow">
             {book.collectionName}
           </h3>
-          {votes !== undefined && (
-            <div className="flex items-center gap-2">
-              {isOwner && onRemove && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (confirm('Remove this book from the Vault?')) onRemove();
-                  }}
-                  className="p-1 text-white/20 hover:text-[#E60000] transition-colors"
-                  title="Remove from Vault"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
-              )}
-              <div className="bg-[#E60000] text-white px-2 py-0.5 text-[10px] font-black uppercase tracking-widest ml-2">
-                {votes}
-              </div>
-            </div>
-          )}
         </div>
         <p className="text-[#E60000] text-[9px] font-black uppercase tracking-[0.25em] mb-4 opacity-80">
           Vocalist: {narrator || 'Artist Performance'}
@@ -171,12 +142,12 @@ export const BookCard: React.FC<BookCardProps> = ({
               e.stopPropagation();
               onToggleFavorite(book);
             }}
-            className={`w-full py-2.5 font-bold text-[10px] tracking-[0.2em] uppercase oswald transition-all duration-300 border ${hasVoted
+            className={`w-full py-2.5 font-bold text-[10px] tracking-[0.2em] uppercase oswald transition-all duration-300 border ${isFavorite
                 ? 'bg-[#E60000] text-white border-[#E60000]'
                 : 'bg-white text-black border-white hover:bg-[#E60000] hover:text-white'
               }`}
           >
-            {hasVoted ? '✓ Voted' : (votes !== undefined ? 'Add a Vote' : 'Add to Vault')}
+            {isFavorite ? 'Saved' : 'Save'}
           </button>
 
           <div className="grid grid-cols-2 gap-2">
