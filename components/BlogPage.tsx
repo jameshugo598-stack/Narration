@@ -4,20 +4,49 @@ import { AUDIBLE_TAG } from '../constants';
 
 const BLOG_POSTS: BlogPost[] = [
   {
+    id: 'dungeon-crawler-carl',
+    date: 'February 18, 2026',
+    title: 'Why Dungeon Crawler Carl is Ruining Other Audiobooks for Me',
+    body: `I finally got around to listening to Dungeon Crawler Carl after seeing it recommended in almost every corner of the community. I can honestly say that you guys didnt do it justice. Jeff Hays was insane for such a performance. I went into it being like yea, its seems liek comedy, nothing serious but man. If you need a license ino LitRPG or simply want to hear what a master of the craft can do, this series is something else.
+
+The level of immersion here is insane too. Jeff Hays has a range that covers everything from gravelly, exhausted warriors to high-pitched, eccentric talking animals. He captures the energy of the story perfectly. This performance has effectively ruined other audiobooks for me because I now expect every narrator to bring this much life to the characters, which isnt fair but,
+
+Here are three neat examples of why this performance stands out:
+
+1. The Vocal Transformation of Princess Donut
+One of the most impressive feats in the series is the voice of Princess Donut, the sentient cat. Jeff Hays gives her a distinct, aristocratic, and highly pampered tone that sounds nothing like his natural voice or the voice of the main character, Carl. The transition between Carl’s deep grumble and Donut’s sharp, eccentric commentary is so seamless that you will find it hard to believe there is only one person in the recording booth.
+
+2. The Dark Humor of the System machine
+The voice of the System is another highlight. The machine that runs the dungeon is presented as a sarcastic and increasingly unhinged entity with a foot fetish. Jeff Hays reads these system announcements with a perfect blend of robotic coldness and disturbing enthusiasm. This specific choice adds a layer of dark humor to the game mechanics that would likely feel flat if you were simply reading the text on a page.
+
+3. The Intensity of the Combat Scenes
+Unlike many narrators who maintain a steady pace during action, Hays ramps up the energy to match the chaos of the story. During the most intense floor battles, his voice reflects the physical strain and desperation of the characters. You can hear the breathlessness and the adrenaline in the delivery, which turns the audiobook into something that feels much more like a live-action performance.
+
+So yeah, come at me for it but i think Jeff Hays ruined audibooks for me. In a good way.`,
+    bookSearchTerm: 'Dungeon Crawler Carl audiobook',
+    audibleUrl: `https://www.amazon.com/s?k=Dungeon+Crawler+Carl+audiobook&tag=${AUDIBLE_TAG}`,
+  },
+  {
     id: 'project-hail-mary',
     date: 'February 18, 2026',
     title: 'Project Hail Mary: Why the Audiobook is the Only Way to Experience This Story',
-    body: `We often debate "Book vs. Movie," but Project Hail Mary is just for audiobooks. Not to say you shouldnt read the book but man. The audiobook just adds a literal extra dimension to the story. Specifically the harmonic tones of the character Rocky. Hearing those musical notes blended with the translation creates a bond with the character that simply doesn't happen in the book. IDK if the movie will do it justice. Amazing`,
-    bookSearchTerm: 'Project Hail Mary Andy Weir audiobook',
+    body: `Many people enjoy the classic debate about whether a book or its movie adaptation is superior. Project Hail Mary is the thing in the middle where the audiobook becomes the definitive way to consume the story.
+
+While the physical book is an excellent read, the audio version adds a literal extra dimension to the narrative. Specifically, the integration of sound design for the character Rocky creates a unique bond between the listener and the alien protagonist. This creates an emotional resonance that reminds why you choice audiobook for this one.
+
+Ray Porter provides a performance that lifts the source material into a different league. He captures the isolation, the humour of the protagonist in a incredible way. There is a lot of talk about the upcoming film adaptation; but I dont think that a visual medium can capture the specific magic found in this audio production. The way the audio version handles the cross-species communication is a rare triumph in sound engineering.
+
+1. The Integration of Musical Harmonics
+In the physical book, the alien character Rocky speaks in musical chords that are described through text. Though text, remember that. The audiobook actually brings these sounds to life. You hear the specific chirps and melodic notes layered underneath the narrator’s voice. This actually makes the experience more immersive, as the alien’s language feels like a beautiful, auditory reality. Hearing the tones makes the communication barrier feel real and the eventual translation feel like a genuine breakthrough.
+
+2. The Mastery of Scientific Enthusiasm
+The story involves a significant amount of complex physics and biology. Ray Porter manages these technical explanations with a tone of infectious curiosity. He makes the heavy scientific dialogue sound like a natural conversation between a teacher and a student. His delivery makes sure that the technical sections feel like exciting moments of discovery rather than dry lectures.
+
+As these two main characters learn to communicate, the audiobook reflects their growing bond through subtle vocal cues. The way the musical notes of Rocky begin to sync more fluidly with the narrator's translation mirrors the deepening trust between the two species. You can hear the relief and the warmth in the delivery as they solve problems together.
+
+All in all, a true 4/5 performance.`,
+    bookSearchTerm: 'Project Hail Mary Andy Weir',
     audibleUrl: `https://www.amazon.com/s?k=Project+Hail+Mary+audiobook&tag=${AUDIBLE_TAG}`,
-  },
-  {
-    id: 'god-rank-production',
-    date: 'February 12, 2026',
-    title: 'Why Dungeon Crawler Carl is Ruining Other Audiobooks for Me',
-    body: `I finally got around to Dungeon Crawler Carl, and man, Jeff Hays is insane; his performance is insane. You would think there was a full cast, only to find out it's one guy perfectly mimicking voices like Princess Donut. It's a wild read. If you ever wanted a reason to read or listen to the book or just Jeff Hays in general. Start here.`,
-    bookSearchTerm: 'Dungeon Crawler Carl audiobook',
-    audibleUrl: `https://www.amazon.com/s?k=Dungeon+Crawler+Carl+audiobook&tag=${AUDIBLE_TAG}`,
   },
 ];
 
@@ -28,6 +57,14 @@ interface BookArt {
 
 export const BlogPage: React.FC = () => {
   const [bookArt, setBookArt] = useState<Record<string, BookArt>>({});
+  const [expandedPosts, setExpandedPosts] = useState<Record<string, boolean>>({});
+
+  const togglePost = (id: string) => {
+    setExpandedPosts(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
 
   useEffect(() => {
     BLOG_POSTS.forEach(async (post) => {
@@ -67,10 +104,15 @@ export const BlogPage: React.FC = () => {
       <div className="flex flex-col gap-16">
         {BLOG_POSTS.map((post) => {
           const art = bookArt[post.id];
+          const isExpanded = expandedPosts[post.id];
+          const paragraphs = post.body.split('\n\n');
+          const firstParagraph = paragraphs[0];
+
           return (
             <article
               key={post.id}
-              className="group border border-white/5 bg-[#050505] overflow-hidden transition-all duration-500 hover:border-[#E60000]/30 hover:shadow-[0_0_40px_rgba(230,0,0,0.06)]"
+              onClick={() => !isExpanded && togglePost(post.id)}
+              className={`group border border-white/5 bg-[#050505] overflow-hidden transition-all duration-500 hover:border-[#E60000]/30 hover:shadow-[0_0_40px_rgba(230,0,0,0.06)] ${!isExpanded ? 'cursor-pointer' : ''}`}
             >
               <div className="flex flex-col md:flex-row">
                 {/* Book Cover */}
@@ -89,7 +131,7 @@ export const BlogPage: React.FC = () => {
                 </div>
 
                 {/* Content */}
-                <div className="p-8 md:p-10 flex flex-col flex-grow">
+                <div className="p-8 md:p-10 flex flex-col flex-grow relative">
                   <div className="flex items-center gap-4 mb-5">
                     <span className="bg-[#E60000] text-white px-3 py-1 text-[9px] font-black uppercase tracking-widest">
                       Blog
@@ -105,33 +147,58 @@ export const BlogPage: React.FC = () => {
 
                   <div className="w-12 h-[2px] bg-[#E60000]/40 mb-5" />
 
-                  <p className="text-white/60 text-sm leading-relaxed font-medium mb-8">
-                    {post.body}
-                  </p>
+                  <div className={`relative transition-all duration-500 ${!isExpanded ? 'max-h-24 overflow-hidden' : ''}`}>
+                    <div className="text-white/60 text-sm leading-relaxed font-medium whitespace-pre-line">
+                      {isExpanded ? post.body : firstParagraph}
+                    </div>
 
-                  {/* Action Buttons - BookCard style */}
-                  <div className="mt-auto grid grid-cols-2 gap-2 max-w-xs">
-                    {post.audibleUrl && (
-                      <a
-                        href={post.audibleUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-center bg-white text-black py-2.5 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-[#E60000] hover:text-white transition-all duration-300 border border-white"
-                      >
-                        Audible
-                      </a>
-                    )}
-                    {art?.itunesUrl && (
-                      <a
-                        href={art.itunesUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-center bg-black/40 text-white py-2.5 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
-                      >
-                        iTunes
-                      </a>
+                    {!isExpanded && (
+                      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#050505] to-transparent pointer-events-none" />
                     )}
                   </div>
+
+                  {isExpanded && (
+                    <div className="mt-8 pt-8 border-t border-white/5 flex flex-col gap-6">
+                      <div className="grid grid-cols-2 gap-2 max-w-xs">
+                        {post.audibleUrl && (
+                          <a
+                            href={post.audibleUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-center bg-black/40 text-white py-2.5 font-bold text-[9px] tracking-[0.1em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
+                          >
+                            Audible
+                          </a>
+                        )}
+                        {art?.itunesUrl && (
+                          <a
+                            href={art.itunesUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-center bg-black/40 text-white py-2.5 font-bold text-[9px] tracking-[0.1em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
+                          >
+                            iTunes
+                          </a>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          togglePost(post.id);
+                        }}
+                        className="text-left text-[#E60000] text-[10px] font-bold uppercase tracking-widest hover:text-white transition-colors duration-300"
+                      >
+                        ← Show Less
+                      </button>
+                    </div>
+                  )}
+
+                  {!isExpanded && (
+                    <div className="mt-4 text-[#E60000] text-[10px] font-bold uppercase tracking-widest group-hover:translate-x-1 transition-transform duration-300">
+                      Read More →
+                    </div>
+                  )}
                 </div>
               </div>
             </article>
