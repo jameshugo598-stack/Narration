@@ -31,8 +31,20 @@ export interface BlogPost {
   audibleUrl?: string;
 }
 
+export interface CommunityPick {
+  id: string;
+  title: string;
+  author: string;
+  narrator: string;
+  quote: string;
+  hasBlogPost?: boolean;
+  blogPostId?: string;
+  isObscure?: boolean;
+  bookSearchTerm: string;
+}
+
 export interface AppState {
-  view: 'discover' | 'favorites' | 'recent' | 'blog';
+  view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community';
   selectedVibe: Vibe | null;
   selectedGenre: string | null;
   searchQuery: string;

@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
 interface NavbarProps {
-  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog') => void;
+  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community') => void;
   currentView: string;
   favoritesCount: number;
   recentlyViewedCount?: number;
@@ -27,6 +27,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </Link>
 
         <div className="hidden md:flex items-center gap-12 font-semibold uppercase text-xs tracking-widest text-white/70">
+          <button
+            onClick={() => onViewChange('community')}
+            className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'community' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
+            aria-label="View community picks"
+          >
+            Community Picks
+          </button>
           <button
             onClick={() => onViewChange('blog')}
             className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'blog' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
