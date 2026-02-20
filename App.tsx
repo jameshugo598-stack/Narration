@@ -6,6 +6,7 @@ import { BookCard } from './components/BookCard';
 import { EmptyState } from './components/EmptyState';
 import { BookDetailsModal } from './components/BookDetailsModal';
 import { BlogPage } from './components/BlogPage';
+import { CommunityPicks } from './components/CommunityPicks';
 import { Toast } from './components/Toast';
 import { searchAudiobooks } from './services/itunesService';
 import { Audiobook, AppState, Vibe } from './types';
@@ -75,7 +76,7 @@ const App: React.FC = () => {
         selectedVibe: vibe || prev.selectedVibe,
         selectedGenre: genre || prev.selectedGenre,
         searchQuery: query || prev.searchQuery,
-        view: (view === 'discover' || view === 'favorites' || view === 'recent' || view === 'blog') ? view : prev.view
+        view: (view === 'discover' || view === 'favorites' || view === 'recent' || view === 'blog' || view === 'community') ? view : prev.view
       }));
     }
   }, []);
@@ -340,7 +341,7 @@ const App: React.FC = () => {
   const hasMore = currentView === 'discover' && filteredResults.length > visibleCount;
 
   const handleViewChange = (v: any) => {
-    if (v === 'discover' || v === 'favorites' || v === 'recent' || v === 'blog') {
+    if (v === 'discover' || v === 'favorites' || v === 'recent' || v === 'blog' || v === 'community') {
       setState(prev => ({ ...prev, view: v }));
       if (location.pathname !== '/') {
         navigate('/');
@@ -385,6 +386,10 @@ const App: React.FC = () => {
             <>
               {state.view === 'blog' && <BlogPage />}
 
+              {state.view === 'community' && (
+                <CommunityPicks onNavigateToBlog={() => handleViewChange('blog')} />
+              )}
+
               {state.view === 'discover' && (
                 <Hero
                   selectedVibe={state.selectedVibe}
@@ -407,7 +412,7 @@ const App: React.FC = () => {
                 />
               )}
 
-              {state.view !== 'blog' && (
+              {state.view !== 'blog' && state.view !== 'community' && (
                 <section className={`max-w-7xl mx-auto px-4 py-20 ${state.view === 'favorites' || state.view === 'recent' ? 'pt-32' : ''}`}>
                   <div className="flex items-center justify-between mb-12 border-l-4 border-[#E60000] pl-6">
                     <div>
