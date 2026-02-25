@@ -181,7 +181,8 @@ export const AIBooksPage: React.FC = () => {
           return confOrder[a.confidence] - confOrder[b.confidence];
         }
       }
-    });
+    })
+    .slice(0, 10);
 
   const getAITypeBadge = (aiType: AIBook['aiType']) => {
     switch (aiType) {
