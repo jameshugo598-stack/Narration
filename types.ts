@@ -43,8 +43,21 @@ export interface CommunityPick {
   bookSearchTerm: string;
 }
 
+export interface AIBook {
+  collectionId: number;
+  title: string;
+  author: string;
+  artworkUrl: string;
+  itunesUrl: string;
+  previewUrl?: string;
+  description?: string;
+  genre?: string;
+  aiType: 'ai-written' | 'ai-narrated' | 'both';
+  confidence: 'verified' | 'likely' | 'potential';
+}
+
 export interface AppState {
-  view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community';
+  view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books';
   selectedVibe: Vibe | null;
   selectedGenre: string | null;
   searchQuery: string;
