@@ -426,7 +426,13 @@ const App: React.FC = () => {
               {state.view === 'blog' && <BlogPage />}
 
               {state.view === 'community' && (
-                <CommunityPicks onNavigateToBlog={() => handleViewChange('blog')} />
+                <CommunityPicks
+                  onNavigateToBlog={() => handleViewChange('blog')}
+                  onPreviewInDiscover={(query) => {
+                    setState(prev => ({ ...prev, view: 'discover', searchQuery: query }));
+                    setTimeout(() => performSearch(), 100);
+                  }}
+                />
               )}
 
               {state.view === 'discover' && (

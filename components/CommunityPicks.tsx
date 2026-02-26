@@ -113,9 +113,10 @@ const MicIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }
 
 interface CommunityPicksProps {
   onNavigateToBlog: () => void;
+  onPreviewInDiscover: (query: string) => void;
 }
 
-export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog }) => {
+export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog, onPreviewInDiscover }) => {
   const [bookArt, setBookArt] = useState<Record<string, BookArt>>({});
 
   useEffect(() => {
@@ -241,6 +242,12 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                         iTunes
                       </a>
                     )}
+                    <button
+                      onClick={() => onPreviewInDiscover(pick.bookSearchTerm)}
+                      className="text-center bg-black text-white py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white hover:text-black transition-all duration-300 border border-white"
+                    >
+                      Preview in Discover
+                    </button>
                     {art?.previewUrl && (
                       <audio
                         controls
