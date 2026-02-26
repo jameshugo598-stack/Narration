@@ -21,6 +21,11 @@ interface HeroProps {
   showAdvancedFilters?: boolean;
   onToggleAdvancedFilters?: () => void;
   inputRef?: React.RefObject<HTMLInputElement>;
+  quickSuggestions?: string[];
+  onQuickSuggestion?: (query: string) => void;
+  activeFilters?: Array<{ key: string; label: string }>;
+  onRemoveFilter?: (key: string) => void;
+  onClearAllFilters?: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({ 
@@ -37,7 +42,12 @@ export const Hero: React.FC<HeroProps> = ({
   onAdvancedFilterChange,
   showAdvancedFilters = false,
   onToggleAdvancedFilters,
-  inputRef
+  inputRef,
+  quickSuggestions = [],
+  onQuickSuggestion,
+  activeFilters = [],
+  onRemoveFilter,
+  onClearAllFilters
 }) => {
   const [showHistory, setShowHistory] = React.useState(false);
   const historyRef = useRef<HTMLDivElement>(null);
@@ -169,6 +179,45 @@ export const Hero: React.FC<HeroProps> = ({
             {selectedVibe ? `Configured for ${selectedVibe} Performance` : 'Select a vibe to focus the search'}
           </p>
         </div>
+
+        {quickSuggestions.length > 0 && onQuickSuggestion && (
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {quickSuggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                onClick={() => onQuickSuggestion(suggestion)}
+                className="px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] font-bold border border-white/10 text-white/60 hover:text-white hover:border-[#E60000]/40 transition-colors"
+                aria-label={`Use quick suggestion ${suggestion}`}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {activeFilters.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {activeFilters.map((filter) => (
+              <button
+                key={filter.key}
+                onClick={() => onRemoveFilter?.(filter.key)}
+                className="px-3 py-1 rounded-sm border border-[#E60000]/40 bg-[#E60000]/10 text-[10px] uppercase tracking-[0.2em] font-bold text-white"
+                aria-label={`Remove ${filter.label}`}
+              >
+                {filter.label} ×
+              </button>
+            ))}
+            {onClearAllFilters && (
+              <button
+                onClick={onClearAllFilters}
+                className="px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-bold text-white/50 hover:text-white transition-colors"
+                aria-label="Clear all filters"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+        )}
 
         {showAdvancedFilters && advancedFilters && onAdvancedFilterChange && (
           <div className="mt-6 max-w-2xl mx-auto bg-[#111] border border-white/10 p-4 rounded-sm">

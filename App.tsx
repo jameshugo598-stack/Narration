@@ -30,7 +30,7 @@ const App: React.FC = () => {
   const location = useLocation();
 
   const [state, setState] = useState<AppState>({
-    view: 'blog',
+    view: 'discover',
     selectedVibe: null,
     selectedGenre: 'All Genres',
     searchQuery: '',
@@ -47,6 +47,7 @@ const App: React.FC = () => {
   const [hasSearched, setHasSearched] = useState(false);
   const [favorites, setFavorites] = useState<Audiobook[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<Audiobook[]>([]);
+  const [unseenRecentCount, setUnseenRecentCount] = useState(0);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [selectedBook, setSelectedBook] = useState<Audiobook | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -77,7 +78,7 @@ const App: React.FC = () => {
         selectedVibe: vibe || prev.selectedVibe,
         selectedGenre: genre || prev.selectedGenre,
         searchQuery: query || prev.searchQuery,
-        view: (view === 'discover' || view === 'favorites' || view === 'recent' || view === 'blog' || view === 'community' || view === 'ai-books') ? view : prev.view
+        view: (view === 'discover' || view === 'favorites' || view === 'recent' || view === 'blog' || view === 'community' || view === 'ai-books') ? view : 'discover'
       }));
     }
   }, []);
@@ -100,7 +101,7 @@ const App: React.FC = () => {
       if (state.selectedVibe) params.set('vibe', state.selectedVibe);
       if (state.selectedGenre && state.selectedGenre !== 'All Genres') params.set('genre', state.selectedGenre);
       if (state.searchQuery) params.set('q', state.searchQuery);
-      if (state.view !== 'blog') params.set('view', state.view);
+      if (state.view !== 'discover') params.set('view', state.view);
       const search = params.toString() ? `?${params.toString()}` : '';
       navigate({ pathname: '/', search }, { replace: true });
     }
@@ -145,7 +146,20 @@ const App: React.FC = () => {
       const filtered = prev.filter(b => b.collectionId !== book.collectionId);
       return [book, ...filtered].slice(0, 20);
     });
+
+    setUnseenRecentCount(prev => {
+      if (state.view === 'recent') {
+        return 0;
+      }
+      return Math.min(prev + 1, 99);
+    });
   };
+
+  useEffect(() => {
+    if (state.view === 'recent') {
+      setUnseenRecentCount(0);
+    }
+  }, [state.view]);
 
   const addToSearchHistory = (query: string) => {
     if (query.trim()) {
@@ -350,6 +364,30 @@ const App: React.FC = () => {
     }
   };
 
+  const quickSuggestions = ['Dark fantasy', 'Psychological thriller', 'Space opera', 'Self-growth'];
+
+  const activeFilters = [
+    state.selectedVibe ? { key: 'vibe', label: `Vibe: ${state.selectedVibe}` } : null,
+    state.selectedGenre !== 'All Genres' ? { key: 'genre', label: `Genre: ${state.selectedGenre}` } : null,
+    state.advancedFilters.gender !== 'Any' ? { key: 'gender', label: `Narrator: ${state.advancedFilters.gender}` } : null,
+    state.advancedFilters.accent !== 'Any' ? { key: 'accent', label: `Accent: ${state.advancedFilters.accent}` } : null,
+  ].filter(Boolean) as Array<{ key: string; label: string }>;
+
+  const clearFilter = (key: string) => {
+    if (key === 'vibe') {
+      setState(prev => ({ ...prev, selectedVibe: null }));
+    }
+    if (key === 'genre') {
+      setState(prev => ({ ...prev, selectedGenre: 'All Genres' }));
+    }
+    if (key === 'gender') {
+      setState(prev => ({ ...prev, advancedFilters: { ...prev.advancedFilters, gender: 'Any' } }));
+    }
+    if (key === 'accent') {
+      setState(prev => ({ ...prev, advancedFilters: { ...prev.advancedFilters, accent: 'Any' } }));
+    }
+  };
+
   return (
     <div className="min-h-screen bg-black text-white selection:bg-[#E60000] selection:text-white flex flex-col">
       {toast && (
@@ -379,6 +417,7 @@ const App: React.FC = () => {
         currentView={currentView}
         favoritesCount={favorites.length}
         recentlyViewedCount={recentlyViewed.length}
+        recentNotificationCount={unseenRecentCount}
       />
 
       <main className="flex-grow">
@@ -412,6 +451,14 @@ const App: React.FC = () => {
                   showAdvancedFilters={showAdvancedFilters}
                   onToggleAdvancedFilters={() => setShowAdvancedFilters(!showAdvancedFilters)}
                   inputRef={searchInputRef}
+                  quickSuggestions={quickSuggestions}
+                  onQuickSuggestion={(query) => {
+                    setState(prev => ({ ...prev, searchQuery: query }));
+                    setTimeout(() => performSearch(), 100);
+                  }}
+                  activeFilters={activeFilters}
+                  onRemoveFilter={clearFilter}
+                  onClearAllFilters={handleReset}
                 />
               )}
 
@@ -468,6 +515,7 @@ const App: React.FC = () => {
                                 isFavorite={favorites.some(f => f.collectionId === book.collectionId)}
                                 onToggleFavorite={toggleFavorite}
                                 narrator={matchedNarrator?.name}
+                                onPrimaryAction={() => handleBookClick(book)}
                               />
                             </div>
                           );
@@ -495,6 +543,7 @@ const App: React.FC = () => {
                             book={book}
                             isFavorite={favorites.some(f => f.collectionId === book.collectionId)}
                             onToggleFavorite={toggleFavorite}
+                            onPrimaryAction={() => handleBookClick(book)}
                           />
                         </div>
                       ))}
