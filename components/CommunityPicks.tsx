@@ -27,6 +27,52 @@ const RAW_COMMUNITY_PICKS: RawCommunityPick[] = [
   { title: 'Theo of Golden', author: 'Allen L. Scarbrough', narrator: 'Various', quote: 'A community favorite recommendation.', bookSearchTerm: 'Theo of Golden Allen L. Scarbrough audiobook' },
   { title: 'The Blacktongue Thief', author: 'Christopher Buehlman', narrator: 'Christopher Buehlman', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Blacktongue Thief Christopher Buehlman audiobook' },
   { title: 'The Company', author: 'Robert Littell', narrator: 'Scott Brick', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Company Robert Littell audiobook' },
+  { title: 'The Fold', author: 'Peter Clines', narrator: 'Ray Porter', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Fold Peter Clines audiobook' },
+  { title: 'The Golem and the Jinni', author: 'Helene Wecker', narrator: 'George Guidall', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Golem and the Jinni Helene Wecker audiobook' },
+  { title: 'The Lies of Locke Lamora', author: 'Scott Lynch', narrator: 'Michael Page', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Lies of Locke Lamora Scott Lynch audiobook' },
+  { title: 'The Martian', author: 'Andy Weir', narrator: 'R.C. Bray', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Martian Andy Weir audiobook' },
+  { title: 'The Name of the Wind', author: 'Patrick Rothfuss', narrator: 'Nick Podehl', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Name of the Wind Patrick Rothfuss audiobook' },
+  { title: 'The Prince of Tides', author: 'Pat Conroy', narrator: 'Frank Muller', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Prince of Tides Pat Conroy audiobook' },
+  { title: 'The Song of Achilles', author: 'Madeline Miller', narrator: 'Frazer Douglas', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Song of Achilles Madeline Miller audiobook' },
+  { title: 'The Stand', author: 'Stephen King', narrator: 'Grover Gardner', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Stand Stephen King audiobook' },
+  { title: 'The Wizard of Oz', author: 'L. Frank Baum', narrator: 'Anne Hathaway', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Wizard of Oz L Frank Baum audiobook' },
+  { title: 'Tom Lake', author: 'Ann Patchett', narrator: 'Meryl Streep', quote: 'A community favorite recommendation.', bookSearchTerm: 'Tom Lake Ann Patchett audiobook' },
+  { title: 'Treasure Island', author: 'Robert Louis Stevenson', narrator: 'Michael Page', quote: 'A community favorite recommendation.', bookSearchTerm: 'Treasure Island Robert Louis Stevenson audiobook' },
+  { title: 'Wolf Hall', author: 'Hilary Mantel', narrator: 'Simon Slater', quote: 'A community favorite recommendation.', bookSearchTerm: 'Wolf Hall Hilary Mantel audiobook' },
+  { title: 'World War Z', author: 'Max Brooks', narrator: 'Full voice cast', quote: 'A community favorite recommendation.', bookSearchTerm: 'World War Z Max Brooks audiobook' },
+  { title: 'Agatha Raisin Series', author: 'M.C. Beaton', narrator: 'Penelope Keith', quote: 'A community favorite recommendation.', bookSearchTerm: 'Agatha Raisin Series M.C. Beaton audiobook' },
+  { title: 'Aubrey-Maturin Series', author: "Patrick O'Brian", narrator: 'Patrick Tull', quote: 'A community favorite recommendation.', bookSearchTerm: 'Master and Commander HMS Surprise Patrick O\'Brian audiobook' },
+  { title: 'Azarinth Healer', author: 'Rhaegar', narrator: 'Andrea Parsneau', quote: 'A community favorite recommendation.', bookSearchTerm: 'Azarinth Healer Rhaegar audiobook' },
+  { title: 'Black Water: The Complete Series', author: 'Michael McDowell', narrator: 'Various', quote: 'A community favorite recommendation.', bookSearchTerm: 'Black Water The Complete Series Michael McDowell audiobook' },
+  { title: 'Bobiverse Series', author: 'Dennis E. Taylor', narrator: 'Ray Porter', quote: 'A community favorite recommendation.', bookSearchTerm: 'Bobiverse Series Dennis E. Taylor audiobook' },
+  { title: 'Brandon Sanderson Books (Stormlight Archive)', author: 'Brandon Sanderson', narrator: 'Michael Kramer / Kate Reading', quote: 'A community favorite recommendation.', bookSearchTerm: 'Stormlight Archive Brandon Sanderson audiobook' },
+  { title: 'Breeds Series', author: 'Keith C. Blackmore', narrator: 'Various', quote: 'A community favorite recommendation.', bookSearchTerm: 'Breeds Series Keith C. Blackmore audiobook' },
+  { title: 'Cradle Series', author: 'Will Wight', narrator: 'Travis Baldree', quote: 'A community favorite recommendation.', bookSearchTerm: 'Cradle Series Will Wight audiobook' },
+  { title: 'Cormac McCarthy Books', author: 'Cormac McCarthy', narrator: 'Frank Muller', quote: 'A community favorite recommendation.', bookSearchTerm: 'Cormac McCarthy Frank Muller audiobook' },
+  { title: 'Destiny’s Crucible Series', author: 'Olan Thorenson', narrator: 'Nick Podehl', quote: 'A community favorite recommendation.', bookSearchTerm: 'Cast Under an Alien Sun Olan Thorenson audiobook' },
+  { title: 'Dungeon Crawler Carl Series', author: 'Matt Dinniman', narrator: 'Jeff Hays', quote: 'A community favorite recommendation.', hasBlogPost: true, blogPostId: 'god-rank-production', bookSearchTerm: 'Dungeon Crawler Carl Matt Dinniman audiobook' },
+  { title: 'Enchanted, Inc. Series', author: 'Shanna Swendson', narrator: 'Eva Wilhelm', quote: 'A community favorite recommendation.', bookSearchTerm: 'Enchanted Inc Series Shanna Swendson audiobook' },
+  { title: 'First Law Series', author: 'Joe Abercrombie', narrator: 'Steven Pacey', quote: 'A community favorite recommendation.', bookSearchTerm: 'Best Served Cold The Devils Joe Abercrombie audiobook' },
+  { title: 'Harry Potter Series', author: 'J.K. Rowling', narrator: 'Stephen Fry / Jim Dale', quote: 'A community favorite recommendation.', bookSearchTerm: 'Harry Potter Series J.K. Rowling audiobook' },
+  { title: 'Hyperion Cantos', author: 'Dan Simmons', narrator: 'Full Cast', quote: 'A community favorite recommendation.', bookSearchTerm: 'Hyperion Cantos Dan Simmons audiobook' },
+  { title: 'Lonesome Dove Series', author: 'Larry McMurtry', narrator: 'Will Patton', quote: 'A community favorite recommendation.', bookSearchTerm: 'Lonesome Dove Series Larry McMurtry audiobook' },
+  { title: 'Mountain Man Series', author: 'Keith C. Blackmore', narrator: 'Various', quote: 'A community favorite recommendation.', bookSearchTerm: 'Mountain Man Series Keith C. Blackmore audiobook' },
+  { title: 'Night Watch (Discworld)', author: 'Terry Pratchett', narrator: 'Stephen Briggs', quote: 'A community favorite recommendation.', bookSearchTerm: 'Night Watch Discworld Terry Pratchett audiobook' },
+  { title: 'Pandora’s Star (Commonwealth Saga)', author: 'Peter F. Hamilton', narrator: 'John Lee', quote: 'A community favorite recommendation.', bookSearchTerm: 'Pandora\'s Star Peter F. Hamilton audiobook' },
+  { title: 'Pillars of the Earth (Kingsbridge Series)', author: 'Ken Follett', narrator: 'John Lee', quote: 'A community favorite recommendation.', bookSearchTerm: 'Pillars of the Earth Ken Follett audiobook' },
+  { title: 'Red Rising Series', author: 'Pierce Brown', narrator: 'Tim Gerard Reynolds', quote: 'A community favorite recommendation.', bookSearchTerm: 'Red Rising Series Pierce Brown audiobook' },
+  { title: 'Sherlock Holmes Collection', author: 'Arthur Conan Doyle', narrator: 'Stephen Fry', quote: 'A community favorite recommendation.', bookSearchTerm: 'Sherlock Holmes Collection Arthur Conan Doyle audiobook' },
+  { title: 'Sun Eater Series', author: 'Christopher Ruocchio', narrator: 'Samuel Roukin', quote: 'A community favorite recommendation.', bookSearchTerm: 'Sun Eater Series Christopher Ruocchio audiobook' },
+  { title: 'Sword Art Online Series', author: 'Reki Kawahara', narrator: 'Bryce Papenbrook / Cherami Leigh', quote: 'A community favorite recommendation.', bookSearchTerm: 'Sword Art Online Series audiobook' },
+  { title: "The Chronicles of St Mary's Series", author: 'Jodi Taylor', narrator: 'Zara Ramm', quote: 'A community favorite recommendation.', bookSearchTerm: "The Chronicles of St Mary's Series Jodi Taylor audiobook" },
+  { title: 'The Dark Tower Series', author: 'Stephen King', narrator: 'Frank Muller', quote: 'A community favorite recommendation.', bookSearchTerm: 'Wizard and Glass Stephen King audiobook' },
+  { title: 'The Dresden Files Series', author: 'Jim Butcher', narrator: 'James Marsters', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Dresden Files Changes Battleground Jim Butcher audiobook' },
+  { title: 'The Expanse Series', author: 'James S.A. Corey', narrator: 'Jefferson Mays', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Expanse Series James S.A. Corey audiobook' },
+  { title: 'The Lord of the Rings Series', author: 'J.R.R. Tolkien', narrator: 'Andy Serkis / Rob Inglis', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Lord of the Rings Series J.R.R. Tolkien audiobook' },
+  { title: 'The Riyria Chronicles', author: 'Michael J. Sullivan', narrator: 'Tim Gerard Reynolds', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Riyria Chronicles Michael J. Sullivan audiobook' },
+  { title: 'The Silo Series (Wool / Shift / Dust)', author: 'Hugh Howey', narrator: 'Edoardo Ballerini', quote: 'A community favorite recommendation.', bookSearchTerm: 'Wool Shift Dust Hugh Howey audiobook' },
+  { title: 'The Terminal List Series', author: 'Jack Carr', narrator: 'Ray Porter', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Terminal List Series Jack Carr audiobook' },
+  { title: 'The Wandering Inn', author: 'pirateaba', narrator: 'Andrea Parsneau', quote: 'A community favorite recommendation.', bookSearchTerm: 'The Wandering Inn pirateaba audiobook' },
 ];
 
 const COMMUNITY_PICKS: CommunityPick[] = RAW_COMMUNITY_PICKS.map((pick, index) => ({
@@ -37,6 +83,7 @@ const COMMUNITY_PICKS: CommunityPick[] = RAW_COMMUNITY_PICKS.map((pick, index) =
 interface BookArt {
   imageUrl: string;
   itunesUrl: string;
+  previewUrl?: string;
 }
 
 const MicIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -90,15 +137,17 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
             return null;
           })
         );
-
-        if (!cancelled) {
-          setBookArt((prev) => {
-            const next = { ...prev };
-            updates.forEach((item) => {
-              if (item) next[item.id] = item.art;
-            });
-            return next;
-          });
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+          const result = data.results[0];
+          setBookArt((prev) => ({
+            ...prev,
+            [pick.id]: {
+              imageUrl: (result.artworkUrl100 || '').replace('100x100', '600x600'),
+              itunesUrl: result.trackViewUrl || '',
+              previewUrl: result.previewUrl || '',
+            },
+          }));
         }
       } catch (err) {
         console.error('Failed to fetch community metadata batch', err);
@@ -189,7 +238,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
 
                 <div className="flex flex-col gap-2">
                   <a
-                    href={`https://www.audible.com/search?keywords=${encodeURIComponent(`${pick.title} ${pick.author}`)}`}
+                    href={`https://www.audible.com/search?keywords=${encodeURIComponent(pick.title + ' ' + pick.author)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full text-center bg-[#f29100] text-black py-2.5 font-black text-[10px] tracking-[0.24em] uppercase oswald hover:bg-[#ffc46b] transition-all duration-300 border border-[#f29100] shadow-[0_0_20px_rgba(242,145,0,0.35)]"
@@ -204,7 +253,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                       Read Our Take
                     </button>
                   )}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2">
                     {art?.itunesUrl && (
                       <a
                         href={art.itunesUrl}
@@ -221,6 +270,16 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                     >
                       Preview in Discover
                     </button>
+                    {art?.previewUrl && (
+                      <audio
+                        controls
+                        preload="none"
+                        className="w-full h-9 opacity-90"
+                        aria-label={`Preview audio for ${pick.title}`}
+                      >
+                        <source src={art.previewUrl} />
+                      </audio>
+                    )}
                   </div>
                 </div>
               </div>
