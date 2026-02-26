@@ -102,6 +102,7 @@ const COMMUNITY_PICKS: CommunityPick[] = [
 interface BookArt {
   imageUrl: string;
   itunesUrl: string;
+  previewUrl?: string;
 }
 
 const MicIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -132,6 +133,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
             [pick.id]: {
               imageUrl: (result.artworkUrl100 || '').replace('100x100', '600x600'),
               itunesUrl: result.trackViewUrl || '',
+              previewUrl: result.previewUrl || '',
             },
           }));
         }
@@ -229,7 +231,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                       Read Our Take
                     </button>
                   )}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2">
                     {art?.itunesUrl && (
                       <a
                         href={art.itunesUrl}
@@ -246,6 +248,16 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                     >
                       Preview in Discover
                     </button>
+                    {art?.previewUrl && (
+                      <audio
+                        controls
+                        preload="none"
+                        className="w-full h-9 opacity-90"
+                        aria-label={`Preview audio for ${pick.title}`}
+                      >
+                        <source src={art.previewUrl} />
+                      </audio>
+                    )}
                   </div>
                 </div>
               </div>
