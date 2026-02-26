@@ -1,322 +1,35 @@
 Project context and goals
 
-Supabase project: you have a user_audiobooks table. Columns present: id (uuid pk), audiobook_title, author, cover_url, amazon_url, created_at.
+This project is a front-end audiobook discovery experience.
 
-Goal: make the table and the app UI use those columns. Add voting so users can vote on entries. Use the iTunes Search API for metadata and cover art. Generate Amazon affiliate URLs client-side. Live updates: when a user adds an audiobook or votes, the UI updates for all users in real time.
+Goal: deliver a fast, polished UI that helps users discover audiobooks via iTunes metadata, apply vibe/genre filters, and browse rich results with cover art and details.
 
-Constraints: zero budget. Use only free services. No service_role key in browser. Use Publishable key (anon) with RLS enabled.
+Constraints
 
-Tasks for Cursor
-
-Update schema in Supabase
-
-Add column votes integer default 0 to user_audiobooks
-
-Create a votes table for append-only vote rows (optional but recommended). Schema:
-
--- Add votes count column if you want a simple integer on main table
-alter table public.user_audiobooks
-  add column if not exists votes integer default 0;
-
--- Create votes table (append-only per vote)
-create table if not exists public.votes (
-  id uuid primary key default gen_random_uuid(),
-  audiobook_id uuid not null references public.user_audiobooks(id) on delete cascade,
-  created_at timestamptz default now()
-);
-
-
-Create a view to return audiobooks with vote counts:
-
-create or replace view public.audiobooks_with_votes as
-select ua.*, coalesce(v.vote_count, 0) as votes
-from public.user_audiobooks ua
-left join (
-  select audiobook_id, count(*) as vote_count
-  from public.votes
-  group by audiobook_id
-) v on v.audiobook_id = ua.id;
-
-
-RLS and policies
-
-Enable Row Level Security on both tables.
-
-Add policies that allow anonymous clients to:
-
-read the view or tables (SELECT)
-
-insert new audiobooks into user_audiobooks (INSERT)
-
-insert new rows into votes (INSERT)
-
-Example SQL policies:
-
--- Enable RLS
-alter table public.user_audiobooks enable row level security;
-alter table public.votes enable row level security;
-
--- allow anon select on audiobooks
-create policy "anon_select_audiobooks" on public.user_audiobooks
-  for select
-  to anon
-  using (true);
-
--- allow anon insert into audiobooks
-create policy "anon_insert_audiobooks" on public.user_audiobooks
-  for insert
-  to anon
-  with check (true);
-
--- allow anon select on votes
-create policy "anon_select_votes" on public.votes
-  for select
-  to anon
-  using (true);
-
--- allow anon insert on votes
-create policy "anon_insert_votes" on public.votes
-  for insert
-  to anon
-  with check (true);
-
-
-Note: these policies are permissive for MVP. If you later require auth, update policies to require auth.uid().
-
-Backend helpers / SQL function (safe increment alternative, optional)
-
-If you want to keep votes integer on user_audiobooks and increment atomically, create a SQL function that increments the counter and returns the new count. Example:
-
-create or replace function public.increment_audiobook_votes(a_id uuid)
-returns integer language sql security definer as $$
-  update public.user_audiobooks set votes = votes + 1
-  where id = a_id
-  returning votes;
-$$;
-
-
-This function is callable from the client via Supabase RPC. Use caution with security definer. For MVP the votes table approach is simpler and safer.
+- No database backend is required for this app.
+- Keep everything client-side and lightweight.
+- Use free/public APIs only (iTunes Search API).
 
 Frontend implementation details
 
-Use @supabase/supabase-js v2. Expose only Publishable key and Project URL in client env.
-
-Provide these env variables:
-
-VITE_SUPABASE_URL=https://<your-project-id>.supabase.co
-VITE_SUPABASE_KEY=<your-publishable-key>
-VITE_AMAZON_AFFILIATE_TAG=yourtag-20
-
-
-Create supabase.js file:
-
-import { createClient } from '@supabase/supabase-js'
-
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_KEY
-);
-
-
-iTunes search integration
-
-Use the iTunes Search API endpoint:
-
-https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=audiobook&limit=10
-
-
-From the result, extract:
-
-trackName or collectionName as title
-
-artistName as author
-
-artworkUrl100 as cover_url and replace 100x100 with 600x600 for larger images:
-
-const coverUrl = result.artworkUrl100?.replace('100x100', '600x600') || 'https://via.placeholder.com/300x300?text=No+Cover';
-
-
-Amazon affiliate URL
-
-Generate a simple affiliate search link client-side. Example:
-
-const amazonUrl = `https://www.amazon.com/s?k=${encodeURIComponent(title + ' audiobook')}&tag=${import.meta.env.VITE_AMAZON_AFFILIATE_TAG}`
-
-
-No Amazon API required.
-
-UI behavior and components (deliver full working UI)
-
-Search bar with live suggestions from iTunes.
-
-Suggestion list shows title, author, small cover thumbnail.
-
-On selecting a suggestion show a full card preview:
-
-Large cover image
-
-Title, author
-
-Button: "Add to live list" (inserts into user_audiobooks)
-
-Button: "Open on Amazon" opens amazon_url in new tab
-
-Vote button: increments votes for that audiobook (client inserts into votes table)
-
-Allow users to also manually enter a title + author and search if iTunes returns none.
-
-When user submits a new audiobook:
-
-Insert row to user_audiobooks with title, author, cover_url, amazon_url (generated)
-
-The UI must show a toast or visual confirmation
-
-Live list page:
-
-Displays all entries from audiobooks_with_votes sorted by votes desc then created_at desc
-
-Each list card shows cover, title, author, vote count, Amazon button, and vote button
-
-When vote button clicked insert into votes table with audiobook_id. After insert, UI updates via real-time subscription.
-
-Duplicate prevention (client-side):
-
-If a user tries to add an audiobook already in the table (match by title + author), show a message "Already in list" and highlight the existing card. Allow user to vote instead.
-
-This is client-side only for MVP.
-
-Real-time updates
-
-Subscribe to the view or tables:
-
-// recommended: subscribe to the underlying tables
-supabase
-  .channel('public:audiobooks')
-  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'user_audiobooks' }, payload => { /* update UI */ })
-  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'votes' }, payload => { /* update UI - refresh vote counts or update local view */ })
-  .subscribe();
-
-
-On vote insert, update the vote count on UI. Either re-fetch the view or update the specific card by incrementing its count.
-
-Example client functions (pasteable)
-
-iTunes search:
-
-async function searchItunes(query) {
-  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=audiobook&limit=8`;
-  const res = await fetch(url);
-  const json = await res.json();
-  return json.results.map(r => ({
-    title: r.trackName || r.collectionName,
-    author: r.artistName,
-    cover_url: r.artworkUrl100 ? r.artworkUrl100.replace('100x100', '600x600') : null,
-  }));
-}
-
-
-Add audiobook:
-
-async function addAudiobook({ title, author, cover_url }) {
-  const amazon_url = `https://www.amazon.com/s?k=${encodeURIComponent(title + ' audiobook')}&tag=${import.meta.env.VITE_AMAZON_AFFILIATE_TAG}`;
-  const { data, error } = await supabase
-    .from('user_audiobooks')
-    .insert([{ audiobook_title: title, author, cover_url, amazon_url }])
-    .select();
-  return { data, error };
-}
-
-
-Vote:
-
-async function voteAudiobook(audiobookId) {
-  // Option A: insert into votes table
-  const { data, error } = await supabase
-    .from('votes')
-    .insert([{ audiobook_id: audiobookId }]);
-  if (error) throw error;
-  return data;
-
-  // Option B: call RPC if created increment function
-  // const { data, error } = await supabase.rpc('increment_audiobook_votes', { a_id: audiobookId });
-}
-
-
-Fetch live list (from view):
-
-async function fetchAudiobooks() {
-  const { data, error } = await supabase
-    .from('audiobooks_with_votes')
-    .select('*')
-    .order('votes', { ascending: false })
-    .order('created_at', { ascending: false });
-  return { data, error };
-}
-
-
-UI details to implement visually
-
-Card design fits app theme. Make sure the card selected in the UI matches the database record visually:
-
-Use id from DB to correlate card <-> DB
-
-When user clicks a local suggestion to "Add to list", use the iTunes item properties for the DB insert so UI and DB are identical
-
-Card contents:
-
-Left: cover (cover_url)
-
-Center: title, author, small meta (date added)
-
-Right: vote count, vote button, Amazon button
-
-UX:
-
-After add, auto-scroll/highlight the newly added card
-
-Prevent duplicate adds client-side by checking existing titles
-
-Error handling and edge cases
-
-If iTunes returns no cover, use placeholder https://via.placeholder.com/300x300?text=No+Cover
-
-If Amazon affiliate tag is missing, show a notice to set VITE_AMAZON_AFFILIATE_TAG
-
-If inserts fail due to RLS, show instructions: "Enable RLS and add INSERT policies for anon on user_audiobooks and votes."
-
-Deliverables for Cursor
-
-SQL file with schema updates, view, and policies
-
-Frontend components: search component, suggestion list, audiobook card, live list page
-
-supabase.js client file
-
-Example env file with placeholders
-
-README: steps to run locally:
-
-npm install
-npm run dev
-copy .env.example to .env and fill VITE_SUPABASE_URL and VITE_SUPABASE_KEY and VITE_AMAZON_AFFILIATE_TAG
-
-
-A short test plan to verify:
-
-Search returns iTunes results
-
-Add following an item makes it appear in live list
-
-Vote increments vote count and all clients update
-
-Extra notes for Cursor
-
-Use only iTunes public Search API. No API key required.
-
-Do not use the Supabase service_role key on the client.
-
-Keep everything doable for a zero budget MVP.
-
-Keep code ES module friendly and framework neutral but prefer React + Vite if asked to scaffold UI.
-
-Make the code modular so I can drop it into my Cursor project.
+- Use the iTunes Search API endpoint:
+  `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=audiobook&limit=10`
+- Map result fields safely:
+  - `trackName` or `collectionName` as title
+  - `artistName` as author
+  - `artworkUrl100` promoted to `600x600` where available
+- Gracefully handle missing data and failed requests.
+
+UX expectations
+
+- Search bar with responsive feedback.
+- Suggestion/result cards showing title, author, genre, and cover art.
+- Easy filtering and sorting controls.
+- Clear loading, empty, and error states.
+
+Quality expectations
+
+- Keep component logic modular and readable.
+- Favor reusable UI components and typed interfaces.
+- Ensure keyboard accessibility and sensible defaults.
+- Optimize for perceived performance with debouncing/caching.

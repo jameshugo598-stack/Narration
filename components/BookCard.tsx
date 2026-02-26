@@ -9,6 +9,7 @@ interface BookCardProps {
   isFavorite: boolean;
   onToggleFavorite: (book: Audiobook) => void;
   narrator?: string;
+  onPrimaryAction?: () => void;
 }
 
 export const BookCard: React.FC<BookCardProps> = ({
@@ -16,6 +17,7 @@ export const BookCard: React.FC<BookCardProps> = ({
   isFavorite,
   onToggleFavorite,
   narrator,
+  onPrimaryAction,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
@@ -98,7 +100,7 @@ export const BookCard: React.FC<BookCardProps> = ({
           <HeartIcon filled={isFavorite} className="w-4 h-4" />
         </button>
 
-        <div className="absolute bottom-4 left-4 right-4 flex justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-20">
+        <div className="absolute bottom-4 left-4 right-4 flex justify-center opacity-100 transition-all duration-300 z-20">
           <button
             onClick={togglePlay}
             disabled={isBuffering && isPlaying}
@@ -140,14 +142,11 @@ export const BookCard: React.FC<BookCardProps> = ({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              onToggleFavorite(book);
+              onPrimaryAction?.();
             }}
-            className={`w-full py-2.5 font-bold text-[10px] tracking-[0.2em] uppercase oswald transition-all duration-300 border ${isFavorite
-                ? 'bg-[#E60000] text-white border-[#E60000]'
-                : 'bg-white text-black border-white hover:bg-[#E60000] hover:text-white'
-              }`}
+            className="w-full py-2.5 font-bold text-[10px] tracking-[0.2em] uppercase oswald transition-all duration-300 border bg-white text-black border-white hover:bg-[#E60000] hover:text-white"
           >
-            {isFavorite ? 'Saved' : 'Save'}
+            View Details
           </button>
 
           <div className="grid grid-cols-2 gap-2">
@@ -155,7 +154,8 @@ export const BookCard: React.FC<BookCardProps> = ({
               href={amazonUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-center bg-black/40 text-white py-2.5 font-bold text-[9px] tracking-[0.1em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
+              className="text-center bg-black/30 text-white/70 py-2 font-bold text-[9px] tracking-[0.1em] uppercase oswald hover:bg-white/10 hover:text-white transition-all duration-300 border border-white/10"
+              onClick={(e) => e.stopPropagation()}
             >
               Audible
             </a>
@@ -163,7 +163,8 @@ export const BookCard: React.FC<BookCardProps> = ({
               href={book.trackViewUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-center bg-black/40 text-white py-2.5 font-bold text-[9px] tracking-[0.1em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
+              className="text-center bg-black/30 text-white/70 py-2 font-bold text-[9px] tracking-[0.1em] uppercase oswald hover:bg-white/10 hover:text-white transition-all duration-300 border border-white/10"
+              onClick={(e) => e.stopPropagation()}
             >
               iTunes
             </a>

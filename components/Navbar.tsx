@@ -28,11 +28,18 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 border-b border-white/10 backdrop-blur-md" role="navigation" aria-label="Main navigation">
       <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
-        <Link to="/" className="cursor-pointer" onClick={() => handleMenuLinkClick('blog')} aria-label="Go to home">
+        <Link to="/" className="cursor-pointer" onClick={() => handleMenuLinkClick('discover')} aria-label="Go to home">
           <Logo />
         </Link>
 
         <div className="hidden md:flex items-center gap-12 font-semibold uppercase text-xs tracking-widest text-white/70">
+          <button
+            onClick={() => onViewChange('discover')}
+            className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'discover' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
+            aria-label="Discover audiobooks"
+          >
+            Discover
+          </button>
           <button
             onClick={() => onViewChange('community')}
             className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'community' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
@@ -53,13 +60,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="View blog"
           >
             Blog
-          </button>
-          <button
-            onClick={() => onViewChange('discover')}
-            className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'discover' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
-            aria-label="Discover audiobooks"
-          >
-            Discover
           </button>
         </div>
 
@@ -107,6 +107,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="md:hidden bg-black/95 border-t border-white/10">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             <button
+              onClick={() => handleMenuLinkClick('discover')}
+              className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
+              aria-label="Discover audiobooks"
+            >
+              Discover
+            </button>
+            <button
               onClick={() => handleMenuLinkClick('community')}
               className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
               aria-label="View community picks"
@@ -126,13 +133,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label="View blog"
             >
               Blog
-            </button>
-            <button
-              onClick={() => handleMenuLinkClick('discover')}
-              className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
-              aria-label="Discover audiobooks"
-            >
-              Discover
             </button>
           </div>
         </div>
