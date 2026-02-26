@@ -8,13 +8,15 @@ interface NavbarProps {
   currentView: string;
   favoritesCount: number;
   recentlyViewedCount?: number;
+  recentNotificationCount?: number;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onViewChange,
   currentView,
   favoritesCount,
-  recentlyViewedCount = 0
+  recentlyViewedCount = 0,
+  recentNotificationCount = 0
 }) => {
   const location = useLocation();
   const isHome = location.pathname === '/';
@@ -64,22 +66,20 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         <div className="flex items-center gap-4">
-          {recentlyViewedCount > 0 && (
-            <button
-              onClick={() => handleMenuLinkClick('recent')}
-              className={`relative p-2 transition-colors ${currentView === 'recent' ? 'text-[#E60000]' : 'text-white/70 hover:text-[#E60000]'}`}
-              aria-label={`View recently viewed (${recentlyViewedCount} items)`}
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              {recentlyViewedCount > 0 && (
-                <span className="absolute top-1 right-1 bg-[#E60000] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
-                  {recentlyViewedCount > 9 ? '9+' : recentlyViewedCount}
-                </span>
-              )}
-            </button>
-          )}
+          <button
+            onClick={() => handleMenuLinkClick('recent')}
+            className={`relative p-2 transition-colors ${currentView === 'recent' ? 'text-[#E60000]' : 'text-white/70 hover:text-[#E60000]'}`}
+            aria-label={`View recently viewed (${recentlyViewedCount} items)`}
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {recentNotificationCount > 0 && (
+              <span className="absolute top-1 right-1 bg-[#E60000] text-white text-[10px] min-w-4 h-4 px-1 rounded-full flex items-center justify-center font-bold">
+                {recentNotificationCount > 9 ? '9+' : recentNotificationCount}
+              </span>
+            )}
+          </button>
           <button
             onClick={() => handleMenuLinkClick('favorites')}
             className={`relative p-2 transition-colors ${currentView === 'favorites' ? 'text-[#E60000]' : 'text-white/70 hover:text-[#E60000]'}`}

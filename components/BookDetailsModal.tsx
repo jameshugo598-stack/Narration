@@ -24,6 +24,15 @@ export const BookDetailsModal: React.FC<BookDetailsModalProps> = ({
   if (!isOpen) return null;
 
   const audibleLink = `https://www.amazon.com/s?k=${encodeURIComponent(book.collectionName + ' audiobook')}&tag=${AUDIBLE_TAG}`;
+  const formattedDescription = book.description
+    ?.replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .trim();
 
   return (
     <div 
@@ -90,11 +99,11 @@ export const BookDetailsModal: React.FC<BookDetailsModalProps> = ({
                 </button>
               </div>
 
-              {book.description && (
+              {formattedDescription && (
                 <div className="mb-6 flex-1">
                   <h3 className="text-white font-bold uppercase text-xs tracking-widest mb-3">Description</h3>
-                  <p className="text-white/70 text-sm leading-relaxed line-clamp-6">
-                    {book.description}
+                  <p className="text-white/70 text-sm leading-relaxed whitespace-pre-line">
+                    {formattedDescription}
                   </p>
                 </div>
               )}

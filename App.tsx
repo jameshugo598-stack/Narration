@@ -47,6 +47,7 @@ const App: React.FC = () => {
   const [hasSearched, setHasSearched] = useState(false);
   const [favorites, setFavorites] = useState<Audiobook[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<Audiobook[]>([]);
+  const [unseenRecentCount, setUnseenRecentCount] = useState(0);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [selectedBook, setSelectedBook] = useState<Audiobook | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -145,7 +146,20 @@ const App: React.FC = () => {
       const filtered = prev.filter(b => b.collectionId !== book.collectionId);
       return [book, ...filtered].slice(0, 20);
     });
+
+    setUnseenRecentCount(prev => {
+      if (state.view === 'recent') {
+        return 0;
+      }
+      return Math.min(prev + 1, 99);
+    });
   };
+
+  useEffect(() => {
+    if (state.view === 'recent') {
+      setUnseenRecentCount(0);
+    }
+  }, [state.view]);
 
   const addToSearchHistory = (query: string) => {
     if (query.trim()) {
@@ -403,6 +417,7 @@ const App: React.FC = () => {
         currentView={currentView}
         favoritesCount={favorites.length}
         recentlyViewedCount={recentlyViewed.length}
+        recentNotificationCount={unseenRecentCount}
       />
 
       <main className="flex-grow">
