@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
 interface NavbarProps {
-  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books') => void;
+  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community') => void;
   currentView: string;
   favoritesCount: number;
   recentlyViewedCount?: number;
@@ -22,7 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isHome = location.pathname === '/';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const handleMenuLinkClick = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books') => {
+  const handleMenuLinkClick = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community') => {
     onViewChange(view);
     setIsMenuOpen(false);
   };
@@ -48,13 +48,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="View community picks"
           >
             Community Picks
-          </button>
-          <button
-            onClick={() => onViewChange('ai-books')}
-            className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'ai-books' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
-            aria-label="View AI books"
-          >
-            AI Books
           </button>
           <button
             onClick={() => onViewChange('blog')}
@@ -119,13 +112,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label="View community picks"
             >
               Community Picks
-            </button>
-            <button
-              onClick={() => handleMenuLinkClick('ai-books')}
-              className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
-              aria-label="View AI books"
-            >
-              AI Books
             </button>
             <button
               onClick={() => handleMenuLinkClick('blog')}
