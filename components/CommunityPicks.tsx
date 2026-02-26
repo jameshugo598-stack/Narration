@@ -78,7 +78,7 @@ const RAW_COMMUNITY_PICKS: RawCommunityPick[] = [
 const COMMUNITY_PICKS: CommunityPick[] = RAW_COMMUNITY_PICKS.map((pick, index) => ({
   ...pick,
   id: `community-pick-${index + 1}`,
-}));
+})).slice(0, 20);
 
 interface BookArt {
   imageUrl: string;
@@ -128,6 +128,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                   art: {
                     imageUrl: (result.artworkUrl100 || '').replace('100x100', '600x600'),
                     itunesUrl: result.trackViewUrl || '',
+                    previewUrl: result.previewUrl || '',
                   },
                 };
               }
@@ -137,23 +138,24 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
             return null;
           })
         );
-        const data = await res.json();
-        if (data.results && data.results.length > 0) {
-          const result = data.results[0];
-          setBookArt((prev) => ({
-            ...prev,
-            [pick.id]: {
-              imageUrl: (result.artworkUrl100 || '').replace('100x100', '600x600'),
-              itunesUrl: result.trackViewUrl || '',
-              previewUrl: result.previewUrl || '',
-            },
-          }));
+
+        if (!cancelled) {
+          const validUpdates = updates.filter((u): u is { id: string; art: BookArt } => Boolean(u));
+          if (validUpdates.length > 0) {
+            setBookArt((prev) => {
+              const next = { ...prev };
+              validUpdates.forEach(({ id, art }) => {
+                next[id] = art;
+              });
+              return next;
+            });
+          }
         }
       } catch (err) {
         console.error('Failed to fetch community metadata batch', err);
+      } finally {
+        if (!cancelled) setIsLoadingMore(false);
       }
-
-      if (!cancelled) setIsLoadingMore(false);
     };
 
     fetchBatch();
@@ -265,7 +267,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                       </a>
                     )}
                     <button
-                      onClick={() => onPreviewInDiscover(pick.bookSearchTerm)}
+                      onClick={() => onPreviewInDiscover(`${pick.title} ${pick.author}`)}
                       className="text-center bg-black text-white py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white hover:text-black transition-all duration-300 border border-white"
                     >
                       Preview in Discover
