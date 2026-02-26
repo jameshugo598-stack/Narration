@@ -20,7 +20,6 @@ export const GENRES = [
   'Mystery',
   'Thriller',
   'Horror',
-  'Romance',
   'History',
   'Biography',
   'Classics'
@@ -34,17 +33,17 @@ export const VIBE_KEYWORDS: Record<Vibe, string[]> = {
   'Energetic': ['fast', 'dynamic', 'lively', 'action', 'animated', 'spirited', 'rapid', 'exciting', 'pulse-pounding', 'thrilling', 'adrenaline', 'intense', 'quick', 'brisk', 'vibrant', 'upbeat', 'high-energy', 'explosive', 'electric', 'driving', 'momentum'],
   'Mysterious': ['suspense', 'intrigue', 'enigma', 'shadow', 'secret', 'eerie', 'unsettling', 'cryptic', 'puzzle', 'conspiracy', 'hidden', 'occult', 'supernatural', 'paranormal', 'gothic', 'haunting', 'ominous', 'foreboding', 'sinister', 'twist', 'reveal', 'whodunit'],
   'Atmospheric': ['moody', 'ambient', 'haunting', 'ethereal', 'evocative', 'world', 'environment', 'immersive', 'ambient', 'textured', 'layered', 'rich', 'detailed', 'vivid', 'descriptive', 'setting', 'landscape', 'tone', 'feeling', 'vibe', 'aesthetic', 'atmosphere'],
-  'Emotional': ['heartbreaking', 'poignant', 'moving', 'drama', 'tearjerker', 'sentimental', 'passionate', 'intimate', 'touching', 'tender', 'romantic', 'love', 'loss', 'grief', 'joy', 'hope', 'triumph', 'struggle', 'human', 'personal', 'relatable', 'empathy', 'connection']
+  'Emotional': ['heartbreaking', 'poignant', 'moving', 'drama', 'tearjerker', 'sentimental', 'passionate', 'intimate', 'touching', 'tender', 'love', 'loss', 'grief', 'joy', 'hope', 'triumph', 'struggle', 'human', 'personal', 'relatable', 'empathy', 'connection']
 };
 
 // Popular book titles and authors for diverse search combinations
 export const POPULAR_BOOK_SEARCH_TERMS = [
   'Project Hail Mary', 'The Martian', 'Dune', 'The Expanse', 'Red Rising',
   'The Name of the Wind', 'Mistborn', 'Stormlight Archive', 'Wheel of Time',
-  'The First Law', 'The Dark Tower', 'American Gods', 'The Seven Husbands of Evelyn Hugo',
+  'The First Law', 'The Dark Tower', 'American Gods',
   'Gone Girl', 'The Girl with the Dragon Tattoo', 'The Help', 'The Hate U Give',
-  'Harry Potter', 'The Lord of the Rings', 'The Hobbit', 'Pride and Prejudice',
-  'Outlander', 'The Dresden Files', 'Jurassic Park', 'Silence of the Lambs',
+  'Harry Potter', 'The Lord of the Rings', 'The Hobbit',
+  'The Dresden Files', 'Jurassic Park', 'Silence of the Lambs',
   'The Handmaid\'s Tale', 'Ready Player One', 'The Passage', 'Circe',
   'The Poppy War', 'Cradle', 'The Wandering Inn', 'The Broken Earth',
   'The Graveyard Book', 'Norse Mythology', 'The Stand', 'A Song of Ice and Fire'
@@ -52,9 +51,9 @@ export const POPULAR_BOOK_SEARCH_TERMS = [
 
 export const POPULAR_AUTHORS = [
   'Andy Weir', 'Frank Herbert', 'Brandon Sanderson', 'Robert Jordan', 'Joe Abercrombie',
-  'Stephen King', 'Neil Gaiman', 'Taylor Jenkins Reid', 'Gillian Flynn', 'Stieg Larsson',
-  'Kathryn Stockett', 'Angie Thomas', 'J.K. Rowling', 'J.R.R. Tolkien', 'Jane Austen',
-  'Diana Gabaldon', 'Jim Butcher', 'Michael Crichton', 'Thomas Harris', 'Margaret Atwood',
+  'Stephen King', 'Neil Gaiman', 'Gillian Flynn', 'Stieg Larsson',
+  'Kathryn Stockett', 'Angie Thomas', 'J.K. Rowling', 'J.R.R. Tolkien',
+  'Jim Butcher', 'Michael Crichton', 'Thomas Harris', 'Margaret Atwood',
   'Ernest Cline', 'Justin Cronin', 'Madeline Miller', 'R.F. Kuang', 'Will Wight',
   'Pirateaba', 'N.K. Jemisin', 'George R.R. Martin', 'Stephen King', 'Patrick Rothfuss'
 ];
@@ -73,7 +72,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Emotional", "Soothing", "Deep"],
     accent: "US",
-    notableWorks: ["The Seven Husbands of Evelyn Hugo", "Gone Girl"]
+    notableWorks: ["Gone Girl"]
   },
   {
     name: "RC Bray",
@@ -180,14 +179,14 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Soothing", "Cinematic", "Emotional"],
     accent: "UK",
-    notableWorks: ["Pride and Prejudice", "The Eye of the World"]
+    notableWorks: ["The Eye of the World"]
   },
   {
     name: "Jeremy Irons",
     gender: "Male",
     vibe: ["Deep", "Atmospheric", "Cinematic"],
     accent: "UK",
-    notableWorks: ["Lolita", "The Alchemist"]
+    notableWorks: ["The Alchemist"]
   },
   {
     name: "Richard Armitage",
@@ -236,7 +235,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Soothing", "Atmospheric", "Emotional"],
     accent: "UK",
-    notableWorks: ["Jane Eyre", "War and Peace"]
+    notableWorks: ["War and Peace"]
   },
   {
     name: "Bronson Pinchot",
@@ -259,7 +258,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Soothing", "Emotional", "Atmospheric"],
     accent: "Scottish",
-    notableWorks: ["Outlander Series"]
+    notableWorks: []
   },
   {
     name: "Jim Dale",
@@ -287,7 +286,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Male",
     vibe: ["Gritty", "Mysterious", "Emotional"],
     accent: "US",
-    notableWorks: ["The Dispatcher", "The Seven Husbands of Evelyn Hugo"]
+    notableWorks: ["The Dispatcher"]
   },
   {
     name: "Lauren Fortgang",
@@ -322,7 +321,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Soothing", "Emotional", "Atmospheric"],
     accent: "US",
-    notableWorks: ["The Seven Husbands of Evelyn Hugo"]
+    notableWorks: []
   },
   {
     name: "Robin Miles",
@@ -420,7 +419,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Soothing", "Emotional", "Atmospheric"],
     accent: "US",
-    notableWorks: ["The Seven Husbands of Evelyn Hugo", "The Invisible Life of Addie LaRue"]
+    notableWorks: ["The Invisible Life of Addie LaRue"]
   },
   {
     name: "Dion Graham",
@@ -434,7 +433,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Emotional", "Soothing", "Mysterious"],
     accent: "US",
-    notableWorks: ["The Diviners", "The Seven Husbands of Evelyn Hugo"]
+    notableWorks: ["The Diviners"]
   },
   {
     name: "Kirby Heyborne",
@@ -455,7 +454,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Emotional", "Soothing", "Energetic"],
     accent: "US",
-    notableWorks: ["The Handmaid's Tale", "The Testaments"]
+    notableWorks: ["The Handmaid\'s Tale", "The Testaments"]
   },
   {
     name: "Rebecca Soler",
@@ -476,7 +475,7 @@ export const NARRATORS: Narrator[] = [
     gender: "Female",
     vibe: ["Soothing", "Emotional", "Atmospheric"],
     accent: "US",
-    notableWorks: ["The Seven Husbands of Evelyn Hugo", "The Invisible Life of Addie LaRue"]
+    notableWorks: ["The Invisible Life of Addie LaRue"]
   },
   {
     name: "John Lee",

@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
@@ -18,11 +18,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const handleMenuLinkClick = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books') => {
+    onViewChange(view);
+    setIsMenuOpen(false);
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 border-b border-white/10 backdrop-blur-md" role="navigation" aria-label="Main navigation">
       <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
-        <Link to="/" className="cursor-pointer" onClick={() => onViewChange('blog')} aria-label="Go to home">
+        <Link to="/" className="cursor-pointer" onClick={() => handleMenuLinkClick('blog')} aria-label="Go to home">
           <Logo />
         </Link>
 
@@ -60,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-4">
           {recentlyViewedCount > 0 && (
             <button
-              onClick={() => onViewChange('recent')}
+              onClick={() => handleMenuLinkClick('recent')}
               className={`relative p-2 transition-colors ${currentView === 'recent' ? 'text-[#E60000]' : 'text-white/70 hover:text-[#E60000]'}`}
               aria-label={`View recently viewed (${recentlyViewedCount} items)`}
             >
@@ -75,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
           <button
-            onClick={() => onViewChange('favorites')}
+            onClick={() => handleMenuLinkClick('favorites')}
             className={`relative p-2 transition-colors ${currentView === 'favorites' ? 'text-[#E60000]' : 'text-white/70 hover:text-[#E60000]'}`}
             aria-label={`View favorites (${favoritesCount} items)`}
           >
@@ -86,8 +92,51 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
             )}
           </button>
+
+          <div className="md:hidden">
+            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-white" aria-label="Open menu">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
+
+      {isMenuOpen && (
+        <div className="md:hidden bg-black/95 border-t border-white/10">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            <button
+              onClick={() => handleMenuLinkClick('community')}
+              className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
+              aria-label="View community picks"
+            >
+              Community Picks
+            </button>
+            <button
+              onClick={() => handleMenuLinkClick('ai-books')}
+              className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
+              aria-label="View AI books"
+            >
+              AI Books
+            </button>
+            <button
+              onClick={() => handleMenuLinkClick('blog')}
+              className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
+              aria-label="View blog"
+            >
+              Blog
+            </button>
+            <button
+              onClick={() => handleMenuLinkClick('discover')}
+              className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
+              aria-label="Discover audiobooks"
+            >
+              Discover
+            </button>
+          </div>
+        </div>
+      )}
     </nav>
   );
 };

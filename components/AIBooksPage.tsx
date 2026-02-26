@@ -7,18 +7,9 @@ const VERIFIED_AI_BOOKS: Array<{
   aiType: AIBook['aiType'];
   note: string;
 }> = [
-  { searchTerm: 'AI narrated audiobook', aiType: 'ai-narrated', note: 'AI voice synthesis narration' },
-  { searchTerm: 'written by artificial intelligence', aiType: 'ai-written', note: 'AI-generated text' },
-  { searchTerm: 'GPT generated book', aiType: 'ai-written', note: 'GPT-generated content' },
-  { searchTerm: 'AI voice audiobook', aiType: 'ai-narrated', note: 'Synthetic voice narration' },
-  { searchTerm: 'machine learning generated stories', aiType: 'ai-written', note: 'ML-generated fiction' },
-  { searchTerm: 'text to speech audiobook', aiType: 'ai-narrated', note: 'TTS narration' },
-  { searchTerm: 'ChatGPT book', aiType: 'ai-written', note: 'ChatGPT-authored' },
-  { searchTerm: 'neural voice audiobook', aiType: 'ai-narrated', note: 'Neural voice synthesis' },
-  { searchTerm: 'AI author novel', aiType: 'ai-written', note: 'AI-authored novel' },
-  { searchTerm: 'synthetic narration audiobook', aiType: 'ai-narrated', note: 'Synthetic narration' },
-  { searchTerm: 'artificial intelligence book writing', aiType: 'ai-written', note: 'AI writing' },
-  { searchTerm: 'auto narrated audiobook', aiType: 'ai-narrated', note: 'Auto-narrated' },
+  { searchTerm: 'The billionaire curvy match', aiType: 'ai-written', note: 'GPT-generated content' },
+  { searchTerm: 'Dark hallow academy: Year 2', aiType: 'ai-written', note: 'GPT-generated content' },
+  { searchTerm: 'Animal farm', aiType: 'ai-written', note: 'GPT-generated content' },
 ];
 
 const AI_AUTHOR_KEYWORDS = [
@@ -106,32 +97,58 @@ export const AIBooksPage: React.FC = () => {
 
       const promises = searchTerms.map(async (term, idx) => {
         try {
+          const limit = customQuery ? 25 : 10;
           const res = await fetch(
-            `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=audiobook&limit=25`
+            `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=audiobook&limit=${limit}`
           );
           const data = await res.json();
-          const verified = VERIFIED_AI_BOOKS[idx];
+          const results = data.results || [];
 
-          for (const result of (data.results || [])) {
-            const id = result.collectionId;
-            if (seenIds.has(id)) continue;
+          if (!customQuery) {
+            const verified = VERIFIED_AI_BOOKS[idx];
+            const bestMatch = results.find(result =>
+              (result.trackName || result.collectionName || '').toLowerCase().includes(term.toLowerCase())
+            );
 
-            const classification = classifyBook(result);
+            if (bestMatch) {
+              const id = bestMatch.collectionId;
+              if (!seenIds.has(id)) {
+                seenIds.add(id);
+                allResults.push({
+                  collectionId: id,
+                  title: bestMatch.trackName || bestMatch.collectionName || 'Untitled',
+                  author: bestMatch.artistName || 'Unknown',
+                  artworkUrl: (bestMatch.artworkUrl100 || '').replace('100x100', '600x600'),
+                  itunesUrl: bestMatch.trackViewUrl || '',
+                  previewUrl: bestMatch.previewUrl || '',
+                  description: bestMatch.description || '',
+                  genre: bestMatch.primaryGenreName || '',
+                  aiType: verified.aiType,
+                  confidence: 'verified',
+                });
+              }
+            }
+          } else {
+            for (const result of results) {
+              const id = result.collectionId;
+              if (seenIds.has(id)) continue;
 
-            if (classification || (!customQuery && verified)) {
-              seenIds.add(id);
-              allResults.push({
-                collectionId: id,
-                title: result.trackName || result.collectionName || 'Untitled',
-                author: result.artistName || 'Unknown',
-                artworkUrl: (result.artworkUrl100 || '').replace('100x100', '600x600'),
-                itunesUrl: result.trackViewUrl || '',
-                previewUrl: result.previewUrl || '',
-                description: result.description || '',
-                genre: result.primaryGenreName || '',
-                aiType: classification?.aiType || verified?.aiType || 'ai-narrated',
-                confidence: classification?.confidence || (customQuery ? 'potential' : 'likely'),
-              });
+              const classification = classifyBook(result);
+              if (classification) {
+                seenIds.add(id);
+                allResults.push({
+                  collectionId: id,
+                  title: result.trackName || result.collectionName || 'Untitled',
+                  author: result.artistName || 'Unknown',
+                  artworkUrl: (result.artworkUrl100 || '').replace('100x100', '600x600'),
+                  itunesUrl: result.trackViewUrl || '',
+                  previewUrl: result.previewUrl || '',
+                  description: result.description || '',
+                  genre: result.primaryGenreName || '',
+                  aiType: classification.aiType,
+                  confidence: classification.confidence,
+                });
+              }
             }
           }
         } catch (err) {
