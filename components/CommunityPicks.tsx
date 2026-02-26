@@ -83,6 +83,7 @@ const COMMUNITY_PICKS: CommunityPick[] = RAW_COMMUNITY_PICKS.map((pick, index) =
 interface BookArt {
   imageUrl: string;
   itunesUrl: string;
+  previewUrl?: string;
 }
 
 const MicIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -145,6 +146,17 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
             });
             return next;
           });
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+          const result = data.results[0];
+          setBookArt((prev) => ({
+            ...prev,
+            [pick.id]: {
+              imageUrl: (result.artworkUrl100 || '').replace('100x100', '600x600'),
+              itunesUrl: result.trackViewUrl || '',
+              previewUrl: result.previewUrl || '',
+            },
+          }));
         }
       } finally {
         if (!cancelled) setIsLoadingMore(false);
@@ -234,6 +246,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                 <div className="flex flex-col gap-2">
                   <a
                     href={`https://www.audible.com/search?keywords=${encodeURIComponent(`${pick.title} ${pick.author}`)}`}
+                    href={`https://www.audible.com/search?keywords=${encodeURIComponent(pick.title + ' ' + pick.author)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full text-center bg-[#f29100] text-black py-2.5 font-black text-[10px] tracking-[0.24em] uppercase oswald hover:bg-[#ffc46b] transition-all duration-300 border border-[#f29100] shadow-[0_0_20px_rgba(242,145,0,0.35)]"
@@ -248,7 +261,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                       Read Our Take
                     </button>
                   )}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2">
                     {art?.itunesUrl && (
                       <a
                         href={art.itunesUrl}
@@ -265,6 +278,16 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                     >
                       Preview in Discover
                     </button>
+                    {art?.previewUrl && (
+                      <audio
+                        controls
+                        preload="none"
+                        className="w-full h-9 opacity-90"
+                        aria-label={`Preview audio for ${pick.title}`}
+                      >
+                        <source src={art.previewUrl} />
+                      </audio>
+                    )}
                   </div>
                 </div>
               </div>
