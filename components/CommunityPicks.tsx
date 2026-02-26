@@ -112,9 +112,10 @@ const MicIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }
 
 interface CommunityPicksProps {
   onNavigateToBlog: () => void;
+  onPreviewInDiscover: (query: string) => void;
 }
 
-export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog }) => {
+export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog, onPreviewInDiscover }) => {
   const [bookArt, setBookArt] = useState<Record<string, BookArt>>({});
 
   useEffect(() => {
@@ -212,10 +213,18 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
 
                 {/* Action Buttons */}
                 <div className="flex flex-col gap-2">
+                  <a
+                    href={`https://www.audible.com/search?keywords=${encodeURIComponent(pick.title + ' ' + pick.author)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full text-center bg-[#f29100] text-black py-2.5 font-black text-[10px] tracking-[0.24em] uppercase oswald hover:bg-[#ffc46b] transition-all duration-300 border border-[#f29100] shadow-[0_0_20px_rgba(242,145,0,0.35)]"
+                  >
+                    Audible
+                  </a>
                   {pick.hasBlogPost && (
                     <button
                       onClick={() => onNavigateToBlog()}
-                      className="w-full text-center bg-[#f29100] text-black py-2.5 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-[#f29100]/80 transition-all duration-300 border border-[#f29100]"
+                      className="w-full text-center bg-white text-black py-2.5 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-black hover:text-white transition-all duration-300 border border-white"
                     >
                       Read Our Take
                     </button>
@@ -226,19 +235,17 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                         href={art.itunesUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-center bg-white text-black py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-[#f29100] hover:text-black transition-all duration-300 border border-white"
+                        className="text-center bg-black/40 text-white py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
                       >
                         iTunes
                       </a>
                     )}
-                    <a
-                      href={`https://www.audible.com/search?keywords=${encodeURIComponent(pick.title + ' ' + pick.author)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-center bg-black/40 text-white py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
+                    <button
+                      onClick={() => onPreviewInDiscover(pick.bookSearchTerm)}
+                      className="text-center bg-black text-white py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white hover:text-black transition-all duration-300 border border-white"
                     >
-                      Audible
-                    </a>
+                      Preview in Discover
+                    </button>
                   </div>
                 </div>
               </div>
