@@ -9,7 +9,7 @@ const VERIFIED_AI_BOOKS: Array<{
 }> = [
   { searchTerm: 'The billionaire curvy match', aiType: 'ai-written', note: 'GPT-generated content' },
   { searchTerm: 'Dark hallow academy: Year 2', aiType: 'ai-written', note: 'GPT-generated content' },
-  { searchTerm: 'Animal farm', aiType: 'ai-written', note: 'GPT-generated content' },
+  { searchTerm: 'Animal farm', aiType: 'ai-narrated', note: 'AI-generated narration' },
 ];
 
 const AI_AUTHOR_KEYWORDS = [
