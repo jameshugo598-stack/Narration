@@ -78,7 +78,7 @@ const RAW_COMMUNITY_PICKS: RawCommunityPick[] = [
 const COMMUNITY_PICKS: CommunityPick[] = RAW_COMMUNITY_PICKS.map((pick, index) => ({
   ...pick,
   id: `community-pick-${index + 1}`,
-}));
+})).slice(0, 20);
 
 interface BookArt {
   imageUrl: string;
