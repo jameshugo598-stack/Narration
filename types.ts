@@ -57,7 +57,7 @@ export interface AIBook {
 }
 
 export interface AppState {
-  view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books';
+  view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community';
   selectedVibe: Vibe | null;
   selectedGenre: string | null;
   searchQuery: string;

@@ -7,7 +7,6 @@ import { EmptyState } from './components/EmptyState';
 import { BookDetailsModal } from './components/BookDetailsModal';
 import { BlogPage } from './components/BlogPage';
 import { CommunityPicks } from './components/CommunityPicks';
-import { AIBooksPage } from './components/AIBooksPage';
 import { Toast } from './components/Toast';
 import { searchAudiobooks } from './services/itunesService';
 import { Audiobook, AppState, Vibe } from './types';
@@ -30,7 +29,7 @@ const App: React.FC = () => {
   const location = useLocation();
 
   const [state, setState] = useState<AppState>({
-    view: 'discover',
+    view: 'community',
     selectedVibe: null,
     selectedGenre: 'All Genres',
     searchQuery: '',
@@ -78,7 +77,7 @@ const App: React.FC = () => {
         selectedVibe: vibe || prev.selectedVibe,
         selectedGenre: genre || prev.selectedGenre,
         searchQuery: query || prev.searchQuery,
-        view: (view === 'discover' || view === 'favorites' || view === 'recent' || view === 'blog' || view === 'community' || view === 'ai-books') ? view : 'discover'
+        view: (view === 'discover' || view === 'favorites' || view === 'recent' || view === 'blog' || view === 'community') ? view : 'community'
       }));
     }
   }, []);
@@ -356,7 +355,7 @@ const App: React.FC = () => {
   const hasMore = currentView === 'discover' && filteredResults.length > visibleCount;
 
   const handleViewChange = (v: any) => {
-    if (v === 'discover' || v === 'favorites' || v === 'recent' || v === 'blog' || v === 'community' || v === 'ai-books') {
+    if (v === 'discover' || v === 'favorites' || v === 'recent' || v === 'blog' || v === 'community') {
       setState(prev => ({ ...prev, view: v }));
       if (location.pathname !== '/') {
         navigate('/');
@@ -427,10 +426,14 @@ const App: React.FC = () => {
               {state.view === 'blog' && <BlogPage />}
 
               {state.view === 'community' && (
-                <CommunityPicks onNavigateToBlog={() => handleViewChange('blog')} />
+                <CommunityPicks
+                  onNavigateToBlog={() => handleViewChange('blog')}
+                  onPreviewInDiscover={(query) => {
+                    setState(prev => ({ ...prev, view: 'discover', searchQuery: query }));
+                    setTimeout(() => performSearch(), 100);
+                  }}
+                />
               )}
-
-              {state.view === 'ai-books' && <AIBooksPage />}
 
               {state.view === 'discover' && (
                 <Hero
@@ -462,7 +465,7 @@ const App: React.FC = () => {
                 />
               )}
 
-              {state.view !== 'blog' && state.view !== 'community' && state.view !== 'ai-books' && (
+              {state.view !== 'blog' && state.view !== 'community' && (
                 <section className={`max-w-7xl mx-auto px-4 py-20 ${state.view === 'favorites' || state.view === 'recent' ? 'pt-32' : ''}`}>
                   <div className="flex items-center justify-between mb-12 border-l-4 border-[#E60000] pl-6">
                     <div>
