@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
 interface NavbarProps {
-  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books' | 'bookshelf') => void;
+  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books') => void;
   currentView: string;
   favoritesCount: number;
   recentlyViewedCount?: number;
@@ -41,13 +41,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => { document.body.style.overflow = ''; };
   }, [mobileOpen]);
 
-  const handleMobileNav = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books' | 'bookshelf') => {
+  const handleMobileNav = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books') => {
     onViewChange(view);
     setMobileOpen(false);
   };
 
-  const navItems: { view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books' | 'bookshelf'; label: string }[] = [
-    { view: 'bookshelf', label: 'Bookshelf' },
+  const navItems: { view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'ai-books'; label: string }[] = [
     { view: 'community', label: 'Community Picks' },
     { view: 'ai-books', label: 'AI Books' },
     { view: 'blog', label: 'Blog' },
