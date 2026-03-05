@@ -1,10 +1,41 @@
 import React, { useState, useEffect, useRef, Suspense, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, ContactShadows, Html, useTexture, Preload } from '@react-three/drei';
+import { OrbitControls, ContactShadows, Html, Preload } from '@react-three/drei';
 import * as THREE from 'three';
 import { searchAudiobooks } from '../services/itunesService';
 import { Audiobook } from '../types';
 import { NARRATORS, POPULAR_BOOK_SEARCH_TERMS, AUDIBLE_TAG } from '../constants';
+
+/* ------------------------------------------------------------------ */
+/*  Texture loader with crossOrigin                                    */
+/* ------------------------------------------------------------------ */
+
+const textureLoader = new THREE.TextureLoader();
+textureLoader.crossOrigin = 'anonymous';
+
+function useCoverTexture(url: string) {
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    textureLoader.load(
+      url,
+      (tex) => {
+        if (cancelled) return;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        setTexture(tex);
+      },
+      undefined,
+      () => {
+        // load failed, leave texture null
+      }
+    );
+    return () => { cancelled = true; };
+  }, [url]);
+
+  return texture;
+}
 
 /* ------------------------------------------------------------------ */
 /*  Single 3D Book                                                     */
@@ -16,15 +47,13 @@ interface Book3DProps {
   narrator?: string;
 }
 
-function Book3DInner({ book, position, narrator }: Book3DProps) {
+function Book3D({ book, position, narrator }: Book3DProps) {
   const meshRef = useRef<THREE.Mesh>(null!);
   const [hovered, setHovered] = useState(false);
   const [flipped, setFlipped] = useState(false);
 
-  const artUrl = book.artworkUrl100.replace('100x100', '600x600');
-  const coverTexture = useTexture(artUrl);
-
-  coverTexture.colorSpace = THREE.SRGBColorSpace;
+  const artUrl = book.artworkUrl100;
+  const coverTexture = useCoverTexture(artUrl);
 
   const targetZ = useRef(position[2]);
   const targetRotY = useRef(0);
@@ -46,10 +75,12 @@ function Book3DInner({ book, position, narrator }: Book3DProps) {
   const materials = useMemo(() => {
     const spine = new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.8 });
     const edge = new THREE.MeshStandardMaterial({ color: '#f5f0e8', roughness: 0.95 });
-    const cover = new THREE.MeshStandardMaterial({ map: coverTexture, roughness: 0.5 });
+    const front = coverTexture
+      ? new THREE.MeshStandardMaterial({ map: coverTexture, roughness: 0.5 })
+      : new THREE.MeshStandardMaterial({ color: '#333333', roughness: 0.8 });
     const back = new THREE.MeshStandardMaterial({ color: '#111111', roughness: 0.85 });
     // order: +x right, -x left(spine), +y top, -y bottom, +z front(cover), -z back
-    return [edge, spine, edge, edge, cover, back];
+    return [edge, spine, edge, edge, front, back];
   }, [coverTexture]);
 
   const audibleUrl = `https://www.audible.com/search?keywords=${encodeURIComponent(book.collectionName)}&tag=${AUDIBLE_TAG}`;
@@ -67,7 +98,6 @@ function Book3DInner({ book, position, narrator }: Book3DProps) {
     >
       <boxGeometry args={[1, 1.4, 0.2]} />
 
-      {/* Hover glow edge */}
       {hovered && !flipped && (
         <mesh scale={[1.04, 1.44, 0.24]}>
           <boxGeometry args={[1, 1, 1]} />
@@ -75,13 +105,11 @@ function Book3DInner({ book, position, narrator }: Book3DProps) {
         </mesh>
       )}
 
-      {/* Back cover HTML overlay - only rendered when flipped */}
       {flipped && (
         <Html
           position={[0, 0, -0.11]}
           rotation={[0, Math.PI, 0]}
           transform
-          occlude
           distanceFactor={1.5}
           style={{ pointerEvents: 'auto' }}
         >
@@ -122,24 +150,6 @@ function Book3DInner({ book, position, narrator }: Book3DProps) {
   );
 }
 
-/* Wrapper that handles texture loading errors gracefully */
-function Book3D(props: Book3DProps) {
-  return (
-    <Suspense fallback={<BookFallback position={props.position} />}>
-      <Book3DInner {...props} />
-    </Suspense>
-  );
-}
-
-function BookFallback({ position }: { position: [number, number, number] }) {
-  return (
-    <mesh position={position}>
-      <boxGeometry args={[1, 1.4, 0.2]} />
-      <meshStandardMaterial color="#1a1a1a" roughness={0.8} />
-    </mesh>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /*  Bookshelf Scene                                                    */
 /* ------------------------------------------------------------------ */
@@ -171,7 +181,6 @@ function BookshelfScene({ books }: BookshelfSceneProps) {
         );
       })}
 
-      {/* Shelf planks behind each row */}
       {Array.from({ length: rows }).map((_, row) => {
         const y = ((rows - 1) / 2 - row) * spacingY - 0.75;
         const shelfWidth = cols * spacingX + 0.6;
@@ -183,7 +192,6 @@ function BookshelfScene({ books }: BookshelfSceneProps) {
         );
       })}
 
-      {/* Back panel */}
       <mesh position={[0, 0, -0.45]} receiveShadow>
         <boxGeometry args={[cols * spacingX + 1, rows * spacingY + 0.8, 0.05]} />
         <meshStandardMaterial color="#0d0906" roughness={1} />
@@ -220,7 +228,6 @@ export function BookshelfPage() {
         const results = await Promise.all(terms.map(t => searchAudiobooks(t)));
         const flat = results.flat();
 
-        // deduplicate
         const seen = new Map<number, Audiobook>();
         flat.forEach(b => { if (!seen.has(b.collectionId)) seen.set(b.collectionId, b); });
         const unique = Array.from(seen.values()).slice(0, 12);
@@ -243,12 +250,34 @@ export function BookshelfPage() {
     fetchBooks();
   }, []);
 
+  if (loading) {
+    return (
+      <div className="pt-20 bg-black min-h-screen flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-8 h-8 border-2 border-[#E60000] border-t-transparent rounded-full animate-spin" />
+          <p className="text-white/40 text-xs uppercase tracking-[0.3em] font-bold" style={{ fontFamily: "'Oswald', sans-serif" }}>
+            Loading shelf...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (books.length === 0) {
+    return (
+      <div className="pt-20 bg-black min-h-screen flex items-center justify-center">
+        <p className="text-white/40 text-xs uppercase tracking-[0.3em] font-bold" style={{ fontFamily: "'Oswald', sans-serif" }}>
+          No books found.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="pt-20 bg-black min-h-screen flex flex-col">
-      {/* Header overlay */}
       <div className="px-4 pt-8 pb-4 max-w-7xl mx-auto w-full">
         <div className="border-l-4 border-[#E60000] pl-6">
-          <h2 className="text-3xl font-black uppercase tracking-tighter" style={{ fontFamily: "'Oswald', sans-serif" }}>
+          <h2 className="text-3xl font-black uppercase tracking-tighter text-white" style={{ fontFamily: "'Oswald', sans-serif" }}>
             Digital Bookshelf
           </h2>
           <p className="text-white/40 text-xs uppercase tracking-[0.3em] mt-1 font-bold">
@@ -257,77 +286,68 @@ export function BookshelfPage() {
         </div>
       </div>
 
-      {/* 3D Canvas */}
-      <div className="flex-grow relative w-full" style={{ minHeight: 'calc(100vh - 12rem)' }}>
-        {loading ? (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
-              <div className="w-8 h-8 border-2 border-[#E60000] border-t-transparent rounded-full animate-spin" />
-              <p className="text-white/40 text-xs uppercase tracking-[0.3em] font-bold">Loading shelf...</p>
-            </div>
-          </div>
-        ) : (
-          <Canvas
-            shadows
-            camera={{ position: [0, 0.3, 5.5], fov: 50 }}
-            gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2 }}
-            style={{ background: '#000000' }}
-          >
-            <color attach="background" args={['#050505']} />
+      <div className="flex-grow relative w-full" style={{ height: 'calc(100vh - 10rem)' }}>
+        <Canvas
+          shadows
+          camera={{ position: [0, 0.3, 5.5], fov: 50 }}
+          gl={{
+            antialias: true,
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.2,
+          }}
+        >
+          <color attach="background" args={['#050505']} />
 
-            {/* Lighting - cozy library atmosphere */}
-            <ambientLight intensity={0.3} color="#ffeedd" />
-            <pointLight
-              position={[3, 3, 4]}
-              intensity={40}
-              color="#ff9944"
-              castShadow
-              shadow-mapSize-width={1024}
-              shadow-mapSize-height={1024}
-            />
-            <pointLight position={[-3, 2, 3]} intensity={15} color="#ffcc88" />
-            <spotLight
-              position={[0, 4, 2]}
-              angle={0.5}
-              penumbra={0.8}
-              intensity={20}
-              color="#fff5e6"
-              castShadow
-            />
+          <ambientLight intensity={0.4} color="#ffeedd" />
+          <pointLight
+            position={[3, 3, 4]}
+            intensity={40}
+            color="#ff9944"
+            castShadow
+            shadow-mapSize-width={1024}
+            shadow-mapSize-height={1024}
+          />
+          <pointLight position={[-3, 2, 3]} intensity={15} color="#ffcc88" />
+          <spotLight
+            position={[0, 4, 2]}
+            angle={0.5}
+            penumbra={0.8}
+            intensity={20}
+            color="#fff5e6"
+            castShadow
+          />
 
-            <Suspense fallback={null}>
-              <BookshelfScene books={books} />
-            </Suspense>
+          <Suspense fallback={null}>
+            <BookshelfScene books={books} />
+          </Suspense>
 
-            {/* Floor */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.8, 0]} receiveShadow>
-              <planeGeometry args={[20, 20]} />
-              <meshStandardMaterial color="#1a1008" roughness={0.95} metalness={0.05} />
-            </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.8, 0]} receiveShadow>
+            <planeGeometry args={[20, 20]} />
+            <meshStandardMaterial color="#1a1008" roughness={0.95} metalness={0.05} />
+          </mesh>
 
-            <ContactShadows
-              position={[0, -1.79, 0]}
-              opacity={0.5}
-              scale={12}
-              blur={2.5}
-              far={4}
-              color="#000000"
-            />
+          <ContactShadows
+            position={[0, -1.79, 0]}
+            opacity={0.5}
+            scale={12}
+            blur={2.5}
+            far={4}
+            color="#000000"
+          />
 
-            <OrbitControls
-              enablePan={false}
-              minAzimuthAngle={-Math.PI / 4}
-              maxAzimuthAngle={Math.PI / 4}
-              minPolarAngle={Math.PI / 3}
-              maxPolarAngle={Math.PI / 2.2}
-              minDistance={3}
-              maxDistance={10}
-            />
+          <OrbitControls
+            enablePan={false}
+            minAzimuthAngle={-Math.PI / 4}
+            maxAzimuthAngle={Math.PI / 4}
+            minPolarAngle={Math.PI / 3}
+            maxPolarAngle={Math.PI / 2.2}
+            minDistance={3}
+            maxDistance={10}
+          />
 
-            <ResponsiveCamera />
-            <Preload all />
-          </Canvas>
-        )}
+          <ResponsiveCamera />
+          <Preload all />
+        </Canvas>
       </div>
     </div>
   );
