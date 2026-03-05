@@ -1,41 +1,10 @@
-import React, { useState, useEffect, useRef, Suspense, useMemo } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Html, Preload } from '@react-three/drei';
 import * as THREE from 'three';
 import { searchAudiobooks } from '../services/itunesService';
 import { Audiobook } from '../types';
 import { NARRATORS, POPULAR_BOOK_SEARCH_TERMS, AUDIBLE_TAG } from '../constants';
-
-/* ------------------------------------------------------------------ */
-/*  Texture loader with crossOrigin                                    */
-/* ------------------------------------------------------------------ */
-
-const textureLoader = new THREE.TextureLoader();
-textureLoader.crossOrigin = 'anonymous';
-
-function useCoverTexture(url: string) {
-  const [texture, setTexture] = useState<THREE.Texture | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    textureLoader.load(
-      url,
-      (tex) => {
-        if (cancelled) return;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.needsUpdate = true;
-        setTexture(tex);
-      },
-      undefined,
-      () => {
-        // load failed, leave texture null
-      }
-    );
-    return () => { cancelled = true; };
-  }, [url]);
-
-  return texture;
-}
 
 /* ------------------------------------------------------------------ */
 /*  Single 3D Book                                                     */
@@ -51,12 +20,26 @@ function Book3D({ book, position, narrator }: Book3DProps) {
   const meshRef = useRef<THREE.Mesh>(null!);
   const [hovered, setHovered] = useState(false);
   const [flipped, setFlipped] = useState(false);
-
-  const artUrl = book.artworkUrl100;
-  const coverTexture = useCoverTexture(artUrl);
+  const [coverTexture, setCoverTexture] = useState<THREE.Texture | null>(null);
 
   const targetZ = useRef(position[2]);
   const targetRotY = useRef(0);
+
+  // Load texture via an Image element with crossOrigin
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const tex = new THREE.Texture(img);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      setCoverTexture(tex);
+    };
+    img.onerror = () => {
+      console.log('[v0] Failed to load cover:', book.artworkUrl100);
+    };
+    img.src = book.artworkUrl100;
+  }, [book.artworkUrl100]);
 
   useEffect(() => {
     targetZ.current = hovered && !flipped ? position[2] + 0.5 : position[2];
@@ -68,85 +51,98 @@ function Book3D({ book, position, narrator }: Book3DProps) {
 
   useFrame(() => {
     if (!meshRef.current) return;
-    meshRef.current.position.z = THREE.MathUtils.lerp(meshRef.current.position.z, targetZ.current, 0.08);
-    meshRef.current.rotation.y = THREE.MathUtils.lerp(meshRef.current.rotation.y, targetRotY.current, 0.06);
+    meshRef.current.position.z = THREE.MathUtils.lerp(
+      meshRef.current.position.z, targetZ.current, 0.08
+    );
+    meshRef.current.rotation.y = THREE.MathUtils.lerp(
+      meshRef.current.rotation.y, targetRotY.current, 0.06
+    );
   });
-
-  const materials = useMemo(() => {
-    const spine = new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.8 });
-    const edge = new THREE.MeshStandardMaterial({ color: '#f5f0e8', roughness: 0.95 });
-    const front = coverTexture
-      ? new THREE.MeshStandardMaterial({ map: coverTexture, roughness: 0.5 })
-      : new THREE.MeshStandardMaterial({ color: '#333333', roughness: 0.8 });
-    const back = new THREE.MeshStandardMaterial({ color: '#111111', roughness: 0.85 });
-    // order: +x right, -x left(spine), +y top, -y bottom, +z front(cover), -z back
-    return [edge, spine, edge, edge, front, back];
-  }, [coverTexture]);
 
   const audibleUrl = `https://www.audible.com/search?keywords=${encodeURIComponent(book.collectionName)}&tag=${AUDIBLE_TAG}`;
 
   return (
-    <mesh
-      ref={meshRef}
-      position={position}
-      onPointerOver={(e) => { e.stopPropagation(); setHovered(true); document.body.style.cursor = 'pointer'; }}
-      onPointerOut={() => { setHovered(false); document.body.style.cursor = 'default'; }}
-      onClick={(e) => { e.stopPropagation(); setFlipped(prev => !prev); }}
-      castShadow
-      receiveShadow
-      material={materials}
-    >
-      <boxGeometry args={[1, 1.4, 0.2]} />
+    <group position={position}>
+      <mesh
+        ref={meshRef}
+        position={[0, 0, 0]}
+        onPointerOver={(e) => { e.stopPropagation(); setHovered(true); document.body.style.cursor = 'pointer'; }}
+        onPointerOut={() => { setHovered(false); document.body.style.cursor = 'default'; }}
+        onClick={(e) => { e.stopPropagation(); setFlipped(prev => !prev); }}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[1, 1.4, 0.2]} />
 
-      {hovered && !flipped && (
-        <mesh scale={[1.04, 1.44, 0.24]}>
-          <boxGeometry args={[1, 1, 1]} />
-          <meshBasicMaterial color="#E60000" transparent opacity={0.15} />
-        </mesh>
-      )}
+        {/* +x right edge */}
+        <meshStandardMaterial attach="material-0" color="#f5f0e8" roughness={0.95} />
+        {/* -x left/spine */}
+        <meshStandardMaterial attach="material-1" color="#1a1a1a" roughness={0.8} />
+        {/* +y top */}
+        <meshStandardMaterial attach="material-2" color="#f5f0e8" roughness={0.95} />
+        {/* -y bottom */}
+        <meshStandardMaterial attach="material-3" color="#f5f0e8" roughness={0.95} />
+        {/* +z front (cover) */}
+        {coverTexture ? (
+          <meshStandardMaterial attach="material-4" map={coverTexture} roughness={0.5} />
+        ) : (
+          <meshStandardMaterial attach="material-4" color="#E60000" roughness={0.8} />
+        )}
+        {/* -z back */}
+        <meshStandardMaterial attach="material-5" color="#111111" roughness={0.85} />
 
-      {flipped && (
-        <Html
-          position={[0, 0, -0.11]}
-          rotation={[0, Math.PI, 0]}
-          transform
-          distanceFactor={1.5}
-          style={{ pointerEvents: 'auto' }}
-        >
-          <div
-            className="w-[180px] bg-[#0a0a0a] border border-white/10 p-4 flex flex-col items-center text-center"
-            style={{ fontFamily: "'Oswald', sans-serif" }}
+        {/* Hover glow */}
+        {hovered && !flipped && (
+          <mesh scale={[1.06, 1.46, 0.26]}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshBasicMaterial color="#E60000" transparent opacity={0.2} />
+          </mesh>
+        )}
+
+        {/* Back cover info */}
+        {flipped && (
+          <Html
+            position={[0, 0, -0.12]}
+            rotation={[0, Math.PI, 0]}
+            transform
+            distanceFactor={1.5}
+            style={{ pointerEvents: 'auto' }}
           >
-            <p className="text-white text-[10px] font-bold uppercase tracking-[0.2em] mb-2 line-clamp-2 leading-tight">
-              {book.collectionName}
-            </p>
-            <p className="text-white/50 text-[9px] uppercase tracking-widest mb-1">
-              {book.artistName}
-            </p>
-            {narrator && (
-              <p className="text-[#E60000] text-[9px] font-bold uppercase tracking-widest mb-3">
-                Narrated by {narrator}
+            <div
+              className="w-[180px] bg-[#0a0a0a] border border-white/10 p-4 flex flex-col items-center text-center"
+              style={{ fontFamily: "'Oswald', sans-serif" }}
+            >
+              <p className="text-white text-[10px] font-bold uppercase tracking-[0.2em] mb-2 line-clamp-2 leading-tight">
+                {book.collectionName}
               </p>
-            )}
-            <a
-              href={audibleUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="w-full py-2 bg-[#E60000] text-white text-[9px] font-bold uppercase tracking-[0.2em] text-center hover:bg-white hover:text-black transition-all duration-300 block"
-            >
-              View on Audible
-            </a>
-            <button
-              onClick={(e) => { e.stopPropagation(); setFlipped(false); }}
-              className="mt-2 text-white/30 text-[8px] uppercase tracking-widest hover:text-white transition-colors"
-            >
-              Flip Back
-            </button>
-          </div>
-        </Html>
-      )}
-    </mesh>
+              <p className="text-white/50 text-[9px] uppercase tracking-widest mb-1">
+                {book.artistName}
+              </p>
+              {narrator && (
+                <p className="text-[#E60000] text-[9px] font-bold uppercase tracking-widest mb-3">
+                  Narrated by {narrator}
+                </p>
+              )}
+              <a
+                href={audibleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="w-full py-2 bg-[#E60000] text-white text-[9px] font-bold uppercase tracking-[0.2em] text-center hover:bg-white hover:text-black transition-all duration-300 block"
+              >
+                View on Audible
+              </a>
+              <button
+                onClick={(e) => { e.stopPropagation(); setFlipped(false); }}
+                className="mt-2 text-white/30 text-[8px] uppercase tracking-widest hover:text-white transition-colors"
+              >
+                Flip Back
+              </button>
+            </div>
+          </Html>
+        )}
+      </mesh>
+    </group>
   );
 }
 
@@ -181,6 +177,7 @@ function BookshelfScene({ books }: BookshelfSceneProps) {
         );
       })}
 
+      {/* Wooden shelves under each row */}
       {Array.from({ length: rows }).map((_, row) => {
         const y = ((rows - 1) / 2 - row) * spacingY - 0.75;
         const shelfWidth = cols * spacingX + 0.6;
@@ -192,6 +189,7 @@ function BookshelfScene({ books }: BookshelfSceneProps) {
         );
       })}
 
+      {/* Back panel */}
       <mesh position={[0, 0, -0.45]} receiveShadow>
         <boxGeometry args={[cols * spacingX + 1, rows * spacingY + 0.8, 0.05]} />
         <meshStandardMaterial color="#0d0906" roughness={1} />
@@ -222,6 +220,7 @@ export function BookshelfPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchBooks() {
       try {
         const terms = POPULAR_BOOK_SEARCH_TERMS.slice(0, 6);
@@ -240,14 +239,18 @@ export function BookshelfPage() {
           return { book, narrator: matched?.name };
         });
 
-        setBooks(withNarrators);
+        if (!cancelled) {
+          console.log('[v0] Fetched books:', withNarrators.length);
+          setBooks(withNarrators);
+        }
       } catch (err) {
-        console.error('Failed to fetch bookshelf data', err);
+        console.error('[v0] Failed to fetch bookshelf data', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     fetchBooks();
+    return () => { cancelled = true; };
   }, []);
 
   if (loading) {
@@ -274,7 +277,7 @@ export function BookshelfPage() {
   }
 
   return (
-    <div className="pt-20 bg-black min-h-screen flex flex-col">
+    <div className="pt-20 bg-black" style={{ minHeight: '100vh' }}>
       <div className="px-4 pt-8 pb-4 max-w-7xl mx-auto w-full">
         <div className="border-l-4 border-[#E60000] pl-6">
           <h2 className="text-3xl font-black uppercase tracking-tighter text-white" style={{ fontFamily: "'Oswald', sans-serif" }}>
@@ -286,7 +289,7 @@ export function BookshelfPage() {
         </div>
       </div>
 
-      <div className="flex-grow relative w-full" style={{ height: 'calc(100vh - 10rem)' }}>
+      <div style={{ width: '100%', height: '70vh' }}>
         <Canvas
           shadows
           camera={{ position: [0, 0.3, 5.5], fov: 50 }}
@@ -295,10 +298,9 @@ export function BookshelfPage() {
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.2,
           }}
+          style={{ background: '#050505' }}
         >
-          <color attach="background" args={['#050505']} />
-
-          <ambientLight intensity={0.4} color="#ffeedd" />
+          <ambientLight intensity={0.5} color="#ffeedd" />
           <pointLight
             position={[3, 3, 4]}
             intensity={40}
