@@ -206,8 +206,8 @@ export const ShelfPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#0e0e0e' }}>
-      <div className="py-12 px-4">
+    <div className="min-h-screen pt-24 pb-12" style={{ backgroundColor: '#0e0e0e' }}>
+      <div className="px-4">
         <ShelfCard
           savedBooks={savedBooks}
           activeVibe={activeVibe}

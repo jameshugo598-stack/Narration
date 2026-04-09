@@ -488,17 +488,6 @@ const App: React.FC = () => {
               {state.view === 'community' && (
                 <CommunityPicks
                   onNavigateToBlog={() => handleViewChange('blog')}
-                  onPreviewInDiscover={(query) => {
-                    setState(prev => ({
-                      ...prev,
-                      view: 'discover',
-                      searchQuery: query,
-                      selectedVibe: null,
-                      selectedGenre: 'All Genres',
-                      advancedFilters: { gender: 'Any', accent: 'Any' }
-                    }));
-                    setTimeout(() => performSearch(), 100);
-                  }}
                 />
               )}
 
