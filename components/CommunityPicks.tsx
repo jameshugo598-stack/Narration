@@ -94,10 +94,9 @@ const MicIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }
 
 interface CommunityPicksProps {
   onNavigateToBlog: () => void;
-  onPreviewInDiscover: (query: string) => void;
 }
 
-export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog, onPreviewInDiscover }) => {
+export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog }) => {
   const [bookArt, setBookArt] = useState<Record<string, BookArt>>({});
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [loadedCount, setLoadedCount] = useState(Math.min(FETCH_BATCH_SIZE, COMMUNITY_PICKS.length));
@@ -305,24 +304,16 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                       Read Our Take
                     </button>
                   )}
-                  <div className="grid grid-cols-1 gap-2">
-                    {art?.itunesUrl && (
-                      <a
-                        href={art.itunesUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-center bg-black/40 text-white py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
-                      >
-                        iTunes
-                      </a>
-                    )}
-                    <button
-                      onClick={() => onPreviewInDiscover(`${pick.title} ${pick.author}`)}
-                      className="text-center bg-black text-white py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white hover:text-black transition-all duration-300 border border-white"
+                  {art?.itunesUrl && (
+                    <a
+                      href={art.itunesUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-center bg-black/40 text-white py-2 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-white/10 transition-all duration-300 border border-white/10"
                     >
-                      Preview in Discover
-                    </button>
-                  </div>
+                      iTunes
+                    </a>
+                  )}
                 </div>
               </div>
             </article>

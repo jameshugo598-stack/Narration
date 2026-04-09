@@ -15,6 +15,7 @@ import { useDebounce } from './hooks/useDebounce';
 import { Analytics } from "@vercel/analytics/react";
 import { SkeletonGrid } from './components/Skeleton';
 import { SwipeDiscovery } from './components/SwipeDiscovery';
+import { ShelfPage } from './components/ShelfPage';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -487,17 +488,6 @@ const App: React.FC = () => {
               {state.view === 'community' && (
                 <CommunityPicks
                   onNavigateToBlog={() => handleViewChange('blog')}
-                  onPreviewInDiscover={(query) => {
-                    setState(prev => ({
-                      ...prev,
-                      view: 'discover',
-                      searchQuery: query,
-                      selectedVibe: null,
-                      selectedGenre: 'All Genres',
-                      advancedFilters: { gender: 'Any', accent: 'Any' }
-                    }));
-                    setTimeout(() => performSearch(), 100);
-                  }}
                 />
               )}
 
@@ -641,9 +631,10 @@ const App: React.FC = () => {
                     />
                   )}
                 </section>
-              )}
-            </>
-          } />
+)}
+</>
+} />
+          <Route path="/shelf" element={<ShelfPage />} />
         </Routes>
       </main>
 
