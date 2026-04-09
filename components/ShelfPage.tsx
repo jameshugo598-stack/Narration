@@ -63,7 +63,7 @@ export const ShelfPage: React.FC = () => {
   }, []);
 
   const handleAddBookClick = useCallback(() => {
-    navigate('/?view=discover');
+    navigate('/');
   }, [navigate]);
 
   const handleToggleSave = useCallback((book: SavedBook) => {
