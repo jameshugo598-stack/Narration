@@ -15,6 +15,7 @@ import { useDebounce } from './hooks/useDebounce';
 import { Analytics } from "@vercel/analytics/react";
 import { SkeletonGrid } from './components/Skeleton';
 import { SwipeDiscovery } from './components/SwipeDiscovery';
+import { ShelfPage } from './components/ShelfPage';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -641,9 +642,10 @@ const App: React.FC = () => {
                     />
                   )}
                 </section>
-              )}
-            </>
-          } />
+)}
+</>
+} />
+          <Route path="/shelf" element={<ShelfPage />} />
         </Routes>
       </main>
 
