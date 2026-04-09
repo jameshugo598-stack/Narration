@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CommunityPick } from '../types';
+import { CommunityPick, Audiobook } from '../types';
 
 const INITIAL_VISIBLE = 10;
 const VISIBLE_STEP = 10;
@@ -102,6 +102,56 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [loadedCount, setLoadedCount] = useState(Math.min(FETCH_BATCH_SIZE, COMMUNITY_PICKS.length));
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [trendingBooks, setTrendingBooks] = useState<Audiobook[]>([]);
+  const [isLoadingTrending, setIsLoadingTrending] = useState(true);
+
+  // Fetch trending audiobooks from iTunes
+  useEffect(() => {
+    const fetchTrending = async () => {
+      setIsLoadingTrending(true);
+      try {
+        // Fetch popular/trending audiobooks using common search terms
+        const searches = ['bestseller audiobook 2024', 'new release audiobook', 'top rated audiobook'];
+        const results = await Promise.all(
+          searches.map(async (term) => {
+            const res = await fetch(
+              `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=audiobook&limit=8`
+            );
+            const data = await res.json();
+            return data.results || [];
+          })
+        );
+        
+        // Flatten, dedupe by collectionId, and take top 12
+        const allBooks = results.flat();
+        const seen = new Set<number>();
+        const unique: Audiobook[] = [];
+        for (const r of allBooks) {
+          if (!seen.has(r.collectionId)) {
+            seen.add(r.collectionId);
+            unique.push({
+              collectionId: r.collectionId,
+              artistName: r.artistName,
+              collectionName: r.trackName || r.collectionName,
+              artworkUrl100: r.artworkUrl100 ? r.artworkUrl100.replace('100x100', '600x600') : '',
+              previewUrl: r.previewUrl,
+              primaryGenreName: r.primaryGenreName,
+              trackViewUrl: r.trackViewUrl,
+              description: r.description
+            });
+          }
+          if (unique.length >= 12) break;
+        }
+        setTrendingBooks(unique);
+      } catch (err) {
+        console.error('Failed to fetch trending books:', err);
+      } finally {
+        setIsLoadingTrending(false);
+      }
+    };
+    
+    fetchTrending();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -272,16 +322,6 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                     >
                       Preview in Discover
                     </button>
-                    {art?.previewUrl && (
-                      <audio
-                        controls
-                        preload="none"
-                        className="w-full h-9 opacity-90"
-                        aria-label={`Preview audio for ${pick.title}`}
-                      >
-                        <source src={art.previewUrl} />
-                      </audio>
-                    )}
                   </div>
                 </div>
               </div>
@@ -302,6 +342,77 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
             Showing {visibleCount} of {COMMUNITY_PICKS.length}
             {isLoadingMore ? ' • Loading more metadata…' : ''}
           </p>
+        </div>
+      )}
+
+      {/* Trending on iTunes Section */}
+      <div className="mt-24 mb-16 border-l-4 border-[#E60000] pl-6">
+        <h2 className="text-3xl font-black uppercase oswald tracking-tighter text-white">
+          Trending on iTunes
+        </h2>
+        <p className="text-white/40 text-xs uppercase tracking-[0.3em] mt-1 font-bold">
+          Popular Audiobooks Right Now
+        </p>
+      </div>
+
+      {isLoadingTrending ? (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div key={i} className="aspect-square bg-[#0a0a0a] animate-pulse rounded" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+          {trendingBooks.map((book) => (
+            <article
+              key={book.collectionId}
+              className="group relative aspect-square overflow-hidden bg-[#0a0a0a] rounded border border-white/5 hover:border-[#f29100]/40 transition-all duration-300 hover:scale-[1.02]"
+            >
+              {book.artworkUrl100 ? (
+                <img
+                  src={book.artworkUrl100}
+                  alt={`${book.collectionName} cover`}
+                  className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+                  loading="lazy"
+                  crossOrigin="anonymous"
+                />
+              ) : (
+                <div className="w-full h-full bg-[#0a0a0a]" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                <h3 className="text-white text-xs font-bold leading-tight mb-1 line-clamp-2">
+                  {book.collectionName}
+                </h3>
+                <p className="text-white/60 text-[10px] mb-2 line-clamp-1">{book.artistName}</p>
+                <div className="flex gap-1">
+                  <a
+                    href={`https://www.audible.com/search?keywords=${encodeURIComponent(book.collectionName + ' ' + book.artistName)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 text-center bg-[#f29100] text-black py-1.5 font-black text-[8px] tracking-wider uppercase hover:bg-[#ffc46b] transition-colors"
+                  >
+                    Audible
+                  </a>
+                  {book.trackViewUrl && (
+                    <a
+                      href={book.trackViewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 text-center bg-white/10 text-white py-1.5 font-bold text-[8px] tracking-wider uppercase hover:bg-white/20 transition-colors"
+                    >
+                      iTunes
+                    </a>
+                  )}
+                </div>
+              </div>
+              {book.primaryGenreName && (
+                <span className="absolute top-2 left-2 bg-black/70 text-white/70 text-[8px] font-bold uppercase tracking-wider px-2 py-1 rounded">
+                  {book.primaryGenreName}
+                </span>
+              )}
+            </article>
+          ))}
         </div>
       )}
     </div>
