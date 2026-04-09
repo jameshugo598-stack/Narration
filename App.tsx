@@ -14,6 +14,7 @@ import { NARRATORS, VIBE_KEYWORDS, POPULAR_BOOK_SEARCH_TERMS, POPULAR_AUTHORS } 
 import { useDebounce } from './hooks/useDebounce';
 import { Analytics } from "@vercel/analytics/react";
 import { SkeletonGrid } from './components/Skeleton';
+import { SwipeDiscovery } from './components/SwipeDiscovery';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -52,6 +53,7 @@ const App: React.FC = () => {
   const [toast, setToast] = useState<ToastState | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>('relevance');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [swipeMode, setSwipeMode] = useState(false);
 
   const debouncedSearchQuery = useDebounce(state.searchQuery, 500);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -365,6 +367,33 @@ const App: React.FC = () => {
 
   const quickSuggestions = ['Dark fantasy', 'Psychological thriller', 'Space opera', 'Self-growth'];
 
+  // Fetch more results for infinite swipe
+  const fetchMoreResults = useCallback(async () => {
+    if (!state.searchQuery && !state.selectedVibe && state.selectedGenre === 'All Genres') {
+      return;
+    }
+
+    let searchTerms: string[] = [];
+
+    if (state.searchQuery) {
+      searchTerms = [state.searchQuery + ' ' + Math.random().toString(36).substring(7)];
+    } else if (state.selectedVibe) {
+      const matchingNarrators = NARRATORS.filter(n => n.vibe.includes(state.selectedVibe!));
+      searchTerms = matchingNarrators.slice(0, 3).map(n => n.name);
+    } else if (state.selectedGenre !== 'All Genres') {
+      searchTerms = [state.selectedGenre];
+    }
+
+    const existingIds = new Set(results.map(r => r.collectionId));
+    const promises = searchTerms.slice(0, 2).map(term => searchAudiobooks(term, state.selectedGenre));
+    const resSets = await Promise.all(promises);
+    const newResults = resSets.flat().filter(book => !existingIds.has(book.collectionId));
+
+    if (newResults.length > 0) {
+      setResults(prev => [...prev, ...newResults.slice(0, 10)]);
+    }
+  }, [state.searchQuery, state.selectedVibe, state.selectedGenre, results]);
+
   const activeFilters = [
     state.selectedVibe ? { key: 'vibe', label: `Vibe: ${state.selectedVibe}` } : null,
     state.selectedGenre !== 'All Genres' ? { key: 'genre', label: `Genre: ${state.selectedGenre}` } : null,
@@ -395,6 +424,36 @@ const App: React.FC = () => {
           type={toast.type}
           onClose={() => setToast(null)}
         />
+      )}
+
+      {/* Swipe Discovery Mode */}
+      {swipeMode && filteredResults.length > 0 && (
+        <SwipeDiscovery
+          onClose={() => setSwipeMode(false)}
+          onFetchMore={fetchMoreResults}
+          fetchThreshold={7}
+          onFetchError={() => showToast('Failed to load more books', 'error')}
+        >
+          {filteredResults.map((book) => {
+            const matchedNarrator = NARRATORS.find(n =>
+              book.description?.toLowerCase().includes(n.name.toLowerCase()) ||
+              book.artistName.toLowerCase().includes(n.name.toLowerCase())
+            );
+            return (
+              <BookCard
+                key={book.collectionId}
+                book={book}
+                isFavorite={favorites.some(f => f.collectionId === book.collectionId)}
+                onToggleFavorite={toggleFavorite}
+                narrator={matchedNarrator?.name}
+                onPrimaryAction={() => {
+                  setSelectedBook(book);
+                  addToRecentlyViewed(book);
+                }}
+              />
+            );
+          })}
+        </SwipeDiscovery>
       )}
 
       {selectedBook && (
@@ -493,6 +552,18 @@ const App: React.FC = () => {
                                 : `${filteredResults.length} results found`}
                       </p>
                     </div>
+                    {state.view === 'discover' && filteredResults.length > 0 && (
+                      <button
+                        onClick={() => setSwipeMode(true)}
+                        className="flex items-center gap-2 px-6 py-3 bg-[#E60000] text-white font-black text-[10px] uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all duration-300"
+                        aria-label="Enter swipe mode"
+                      >
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M12 5l0 14M5 12l7-7 7 7" />
+                        </svg>
+                        Swipe Mode
+                      </button>
+                    )}
                   </div>
 
                   {isLoading ? (
