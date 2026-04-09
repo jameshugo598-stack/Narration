@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
 interface NavbarProps {
@@ -19,7 +19,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   recentNotificationCount = 0
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const isHome = location.pathname === '/';
+  const isShelf = location.pathname === '/shelf';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const handleMenuLinkClick = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community') => {
@@ -74,11 +76,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
           <button
-            onClick={() => handleMenuLinkClick('favorites')}
-            className={`relative p-2 transition-colors ${currentView === 'favorites' ? 'text-[#E60000]' : 'text-white/70 hover:text-[#E60000]'}`}
-            aria-label={`View favorites (${favoritesCount} items)`}
+            onClick={() => navigate('/shelf')}
+            className={`relative p-2 transition-colors ${isShelf ? 'text-[#E60000]' : 'text-white/70 hover:text-[#E60000]'}`}
+            aria-label={`View your shelf (${favoritesCount} items)`}
           >
-            <HeartIcon className="w-6 h-6" filled={currentView === 'favorites'} />
+            <HeartIcon className="w-6 h-6" filled={isShelf} />
             {favoritesCount > 0 && (
               <span className="absolute top-1 right-1 bg-[#E60000] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
                 {favoritesCount}

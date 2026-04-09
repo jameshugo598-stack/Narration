@@ -25,27 +25,37 @@ export const ShelfPage: React.FC = () => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Load saved books and active vibe from localStorage
+  // Load saved books from localStorage (uses noir_favorites to match the main app)
   useEffect(() => {
-    const stored = localStorage.getItem('savedBooks');
+    const stored = localStorage.getItem('noir_favorites');
     if (stored) {
       try {
-        setSavedBooks(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        // Map from Audiobook type (collectionId) to our SavedBook type (trackId)
+        const mapped = parsed.map((book: any) => ({
+          trackId: book.collectionId || book.trackId,
+          trackName: book.collectionName || book.trackName,
+          artistName: book.artistName,
+          artworkUrl100: book.artworkUrl100,
+          description: book.description,
+          primaryGenreName: book.primaryGenreName,
+          trackTimeMillis: book.trackTimeMillis,
+          trackViewUrl: book.trackViewUrl || book.collectionViewUrl,
+          collectionPrice: book.collectionPrice,
+          currency: book.currency,
+          previewUrl: book.previewUrl,
+        }));
+        setSavedBooks(mapped);
       } catch {
         setSavedBooks([]);
       }
     }
 
-    const vibe = localStorage.getItem('activeVibe');
+    const vibe = localStorage.getItem('noir_selected_vibe');
     if (vibe) {
       setActiveVibe(vibe);
     }
   }, []);
-
-  // Save books to localStorage whenever they change
-  useEffect(() => {
-    localStorage.setItem('savedBooks', JSON.stringify(savedBooks));
-  }, [savedBooks]);
 
   const handleBookClick = useCallback((book: SavedBook) => {
     setSelectedBook(book);
@@ -59,11 +69,30 @@ export const ShelfPage: React.FC = () => {
   const handleToggleSave = useCallback((book: SavedBook) => {
     setSavedBooks((prev) => {
       const exists = prev.some((b) => b.trackId === book.trackId);
+      let newBooks: SavedBook[];
       if (exists) {
-        return prev.filter((b) => b.trackId !== book.trackId);
+        newBooks = prev.filter((b) => b.trackId !== book.trackId);
       } else {
-        return [...prev, book];
+        newBooks = [...prev, book];
       }
+      
+      // Sync back to noir_favorites in the format the main app expects
+      const formatted = newBooks.map((b) => ({
+        collectionId: b.trackId,
+        collectionName: b.trackName,
+        artistName: b.artistName,
+        artworkUrl100: b.artworkUrl100,
+        description: b.description,
+        primaryGenreName: b.primaryGenreName,
+        trackTimeMillis: b.trackTimeMillis,
+        trackViewUrl: b.trackViewUrl,
+        collectionPrice: b.collectionPrice,
+        currency: b.currency,
+        previewUrl: b.previewUrl,
+      }));
+      localStorage.setItem('noir_favorites', JSON.stringify(formatted));
+      
+      return newBooks;
     });
   }, []);
 
