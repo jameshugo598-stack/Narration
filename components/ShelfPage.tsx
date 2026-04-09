@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShelfCard } from './ShelfCard';
 import { BookSheet } from './BookSheet';
-import html2canvas from 'html2canvas';
 
 interface SavedBook {
   trackId: number;
@@ -77,49 +76,100 @@ export const ShelfPage: React.FC = () => {
   );
 
   const handleShareClick = useCallback(async () => {
-    if (!cardRef.current) return;
+    // Create a canvas-based share image using native Canvas API
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    try {
-      const canvas = await html2canvas(cardRef.current, {
-        backgroundColor: '#0e0e0e',
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
+    const width = 600;
+    const height = 800;
+    canvas.width = width;
+    canvas.height = height;
+
+    // Background
+    ctx.fillStyle = '#0e0e0e';
+    ctx.fillRect(0, 0, width, height);
+
+    // Header
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 24px system-ui, sans-serif';
+    ctx.fillText('My Shelf', 40, 60);
+
+    ctx.fillStyle = '#666666';
+    ctx.font = '14px system-ui, sans-serif';
+    ctx.fillText(activeVibe, 40, 85);
+
+    // Draw book covers in a grid
+    const gridStartY = 120;
+    const coverSize = 120;
+    const gap = 16;
+    const cols = 4;
+
+    const loadImage = (src: string): Promise<HTMLImageElement> => {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
       });
+    };
 
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
+    // Load and draw covers
+    const booksToShow = savedBooks.slice(0, 8);
+    for (let i = 0; i < booksToShow.length; i++) {
+      const book = booksToShow[i];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x = 40 + col * (coverSize + gap);
+      const y = gridStartY + row * (coverSize * 1.5 + gap);
 
-        const file = new File([blob], 'my-shelf.png', { type: 'image/png' });
-
-        // Try Web Share API on mobile
-        if (navigator.share && navigator.canShare?.({ files: [file] })) {
-          try {
-            await navigator.share({
-              files: [file],
-              title: 'My Audiobook Shelf',
-              text: `Check out my audiobook collection: ${activeVibe}`,
-            });
-            return;
-          } catch {
-            // Share cancelled or failed, fall through to download
-          }
-        }
-
-        // Fallback to download
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'my-shelf.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 'image/png');
-    } catch (err) {
-      console.error('Failed to capture shelf:', err);
+      try {
+        const img = await loadImage(book.artworkUrl100.replace('100x100', '300x300'));
+        ctx.drawImage(img, x, y, coverSize, coverSize * 1.5);
+      } catch {
+        // Draw placeholder if image fails
+        ctx.fillStyle = '#1a1a1a';
+        ctx.fillRect(x, y, coverSize, coverSize * 1.5);
+      }
     }
-  }, [activeVibe]);
+
+    // Footer
+    ctx.fillStyle = '#666666';
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillText(`${savedBooks.length} books`, 40, height - 40);
+
+    // Convert to blob and share/download
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+
+      const file = new File([blob], 'my-shelf.png', { type: 'image/png' });
+
+      // Try Web Share API on mobile
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'My Audiobook Shelf',
+            text: `Check out my audiobook collection: ${activeVibe}`,
+          });
+          return;
+        } catch {
+          // Share cancelled or failed, fall through to download
+        }
+      }
+
+      // Fallback to download
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'my-shelf.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  }, [activeVibe, savedBooks]);
 
   const handleCloseSheet = useCallback(() => {
     setIsSheetOpen(false);
