@@ -1,0 +1,42 @@
+name: Update Audible Deals
+
+on:
+  schedule:
+    - cron: '0 0,12 * * *' 
+  workflow_dispatch:
+
+jobs:
+  scrape-deals:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install audible-deals
+        run: pip install audible-deals
+
+      - name: Setup Authentication
+        run: |
+          mkdir -p ~/.audible
+          echo "${{ secrets.AUDIBLE_AUTH }}" > ~/.audible/auth.json
+          deals config --auth-file ~/.audible/auth.json
+
+      - name: Run Scraper and Save to JSON
+        run: |
+          deals find --max-price 15 -o json > public/deals.json
+
+      - name: Commit and Push changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/deals.json
+          
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update daily deals JSON" && git push)

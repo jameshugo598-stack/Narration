@@ -1,0 +1,21 @@
+{
+  "deals": [
+    {
+      "trackId": 1001,
+      "artistName": "Andy Weir",
+      "collectionName": "Project Hail Mary",
+      "artworkUrl100": "https://m.media-amazon.com/images/I/51AQQ9aC9cL.jpg",
+      "collectionPrice": 4.99,
+      "currency": "USD"
+    },
+    {
+      "trackId": 1002,
+      "artistName": "Frank Herbert",
+      "collectionName": "Dune",
+      "artworkUrl100": "https://m.media-amazon.com/images/I/41-qX8m+DdL._SL500_.jpg",
+      "collectionPrice": 5.95,
+      "currency": "USD"
+    }
+  ],
+  "count": 2
+}
