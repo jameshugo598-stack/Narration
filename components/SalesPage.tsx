@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AUDIBLE_TAG } from '../constants';
 
 const MOCK_SALES_DATA = [
