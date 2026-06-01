@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
 interface NavbarProps {
-  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community') => void;
+  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'sales') => void;
   currentView: string;
   favoritesCount: number;
   recentlyViewedCount?: number;
@@ -24,7 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isShelf = location.pathname === '/shelf';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const handleMenuLinkClick = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community') => {
+  const handleMenuLinkClick = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'sales') => {
     onViewChange(view);
     setIsMenuOpen(false);
   };
@@ -50,6 +50,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="View community picks"
           >
             Community Picks
+          </button>
+          <button
+            onClick={() => onViewChange('sales')}
+            className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'sales' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
+            aria-label="View sales"
+          >
+            Sales
           </button>
           <button
             onClick={() => onViewChange('blog')}

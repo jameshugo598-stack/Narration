@@ -178,7 +178,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                     imageUrl: (result.artworkUrl100 || '').replace('100x100', '600x600'),
                     itunesUrl: result.trackViewUrl || '',
                     previewUrl: result.previewUrl || '',
-                  },
+                  } as BookArt,
                 };
               }
             } catch (err) {
@@ -189,7 +189,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
         );
 
         if (!cancelled) {
-          const validUpdates = updates.filter((u): u is { id: string; art: BookArt } => Boolean(u));
+          const validUpdates = updates.filter((u): u is { id: string; art: BookArt; } => Boolean(u));
           if (validUpdates.length > 0) {
             setBookArt((prev) => {
               const next = { ...prev };
