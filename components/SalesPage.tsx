@@ -92,32 +92,34 @@ export const SalesPage: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {filteredDeals.map((book) => {
-            const amazonUrl = "https://www.amazon.com/s?k=" + encodeURIComponent(book.collectionName + ' audiobook') + "&tag=" + AUDIBLE_TAG;
+          {filteredDeals.map((book: any) => {
+            const amazonUrl = "https://www.amazon.com/dp/" + book.asin + "/?tag=" + AUDIBLE_TAG;
+            const author = book.authors ? book.authors.join(', ') : 'Unknown Author';
             
             return (
-              <div key={book.trackId} className="group relative bg-[#050505] border border-white/5 overflow-hidden transition-all duration-500 hover:border-[#E60000]/40 flex flex-col">
-                <div className="relative aspect-square overflow-hidden bg-[#111]">
-                  <img 
-                    src={book.artworkUrl100} 
-                    alt={book.collectionName}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-70 group-hover:opacity-100"
-                  />
-                  <div className="absolute top-2 right-2 bg-[#E60000] text-white px-2 py-1 text-[10px] font-black tracking-widest">
-                    DEAL
+              <div key={book.asin} className="group relative bg-[#050505] border border-white/5 overflow-hidden transition-all duration-500 hover:border-[#E60000]/40 flex flex-col">
+                <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-[#111] to-[#222] flex items-center justify-center p-4 text-center">
+                  <span className="font-black text-white/20 text-xl uppercase tracking-widest break-words leading-none transform -rotate-6 group-hover:scale-110 transition-transform duration-700">{book.title}</span>
+                  <div className="absolute top-2 right-2 bg-[#E60000] text-white px-2 py-1 text-[10px] font-black tracking-widest shadow-lg">
+                    {book.discount_pct ? `${book.discount_pct}% OFF` : 'DEAL'}
                   </div>
                 </div>
                 <div className="p-4 flex-grow flex flex-col">
-                  <h3 className="font-bold text-sm tracking-wide text-white/90 line-clamp-1 mb-1" title={book.collectionName}>
-                    {book.collectionName}
+                  <h3 className="font-bold text-sm tracking-wide text-white/90 line-clamp-1 mb-1" title={book.title}>
+                    {book.title}
                   </h3>
                   <div className="text-[10px] text-white/50 uppercase tracking-widest mb-3 line-clamp-1">
-                    {book.artistName}
+                    {author}
                   </div>
                   <div className="mt-auto flex items-center justify-between">
                     <div className="text-lg font-black text-[#E60000] tracking-tighter">
-                      ${book.collectionPrice}
+                      ${book.price?.toFixed(2)}
                     </div>
+                    {book.list_price && (
+                      <div className="text-xs text-white/40 line-through tracking-tighter">
+                        ${book.list_price?.toFixed(2)}
+                      </div>
+                    )}
                   </div>
                   <a 
                     href={amazonUrl}

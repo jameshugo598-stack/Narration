@@ -1,21 +1,428 @@
-{
-  "deals": [
-    {
-      "trackId": 1001,
-      "artistName": "Andy Weir",
-      "collectionName": "Project Hail Mary",
-      "artworkUrl100": "https://m.media-amazon.com/images/I/51AQQ9aC9cL.jpg",
-      "collectionPrice": 4.99,
-      "currency": "USD"
-    },
-    {
-      "trackId": 1002,
-      "artistName": "Frank Herbert",
-      "collectionName": "Dune",
-      "artworkUrl100": "https://m.media-amazon.com/images/I/41-qX8m+DdL._SL500_.jpg",
-      "collectionPrice": 5.95,
-      "currency": "USD"
-    }
-  ],
-  "count": 2
-}
+[
+  {
+    "asin": "B0G1N7QSWR",
+    "title": "The Lost & Found Box Set",
+    "subtitle": "",
+    "authors": [
+      "Catherine Cowles"
+    ],
+    "narrators": [
+      "Jason Clarke",
+      "Sebastian York",
+      "Erin Mallon",
+      "Andi Arndt",
+      "Ava Erickson",
+      "Maxine Mitchell",
+      "Zachary Webber",
+      "Joe Arden"
+    ],
+    "publisher": "Catherine Cowles",
+    "price": 5.99,
+    "list_price": 31.2,
+    "length_minutes": 2874,
+    "rating": 4.8,
+    "num_ratings": 130,
+    "categories": [
+      "Romance",
+      "Anthologies & Short Stories",
+      "Contemporary"
+    ],
+    "category_ids": [
+      "18580518011",
+      "18580520011",
+      "18580522011"
+    ],
+    "series_name": "The Lost & Found Series",
+    "series_position": "",
+    "series_asin": "B0B8D5YX8L",
+    "language": "english",
+    "release_date": "2025-12-10",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "The Lost & Found Box Set",
+    "hours": 47.9,
+    "discount_pct": 81,
+    "price_per_hour": 0.13,
+    "url": "https://www.audible.com/pd/B0G1N7QSWR"
+  },
+  {
+    "asin": "B0G26K3C8Z",
+    "title": "The Complete Sunset on America Series",
+    "subtitle": "A Thrilling Post-Apocalyptic Survival Saga",
+    "authors": [
+      "Ryan Schow"
+    ],
+    "narrators": [
+      "Kevin Pierce"
+    ],
+    "publisher": "River City Publishing",
+    "price": 7.99,
+    "list_price": 32.95,
+    "length_minutes": 3525,
+    "rating": 4.5,
+    "num_ratings": 564,
+    "categories": [
+      "Literature & Fiction",
+      "Genre Fiction",
+      "Science Fiction & Fantasy",
+      "Science Fiction",
+      "Dystopian",
+      "Post-Apocalyptic"
+    ],
+    "category_ids": [
+      "18574426011",
+      "18574456011",
+      "18580606011",
+      "18580628011",
+      "18580635011",
+      "18580643011"
+    ],
+    "series_name": "Sunset on America",
+    "series_position": "",
+    "series_asin": "B0BFH1LJNB",
+    "language": "english",
+    "release_date": "2025-11-13",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "The Complete Sunset on America Series: A Thrilling Post-Apocalyptic Survival Saga",
+    "hours": 58.8,
+    "discount_pct": 76,
+    "price_per_hour": 0.14,
+    "url": "https://www.audible.com/pd/B0G26K3C8Z"
+  },
+  {
+    "asin": "B0F6F26LSS",
+    "title": "The Strength of the Few",
+    "subtitle": "Hierarchy, Book 2",
+    "authors": [
+      "James Islington"
+    ],
+    "narrators": [
+      "Euan Morton"
+    ],
+    "publisher": "Audible Studios",
+    "price": 5.99,
+    "list_price": 32.95,
+    "length_minutes": 1870,
+    "rating": 4.7,
+    "num_ratings": 6073,
+    "categories": [
+      "Science Fiction & Fantasy",
+      "Fantasy",
+      "Action & Adventure",
+      "Epic",
+      "Historical"
+    ],
+    "category_ids": [
+      "18580606011",
+      "18580607011",
+      "18580608011",
+      "18580615011",
+      "18580618011"
+    ],
+    "series_name": "Hierarchy",
+    "series_position": "2",
+    "series_asin": "B0BXWVHLPP",
+    "language": "english",
+    "release_date": "2025-11-11",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "The Strength of the Few: Hierarchy, Book 2",
+    "hours": 31.2,
+    "discount_pct": 82,
+    "price_per_hour": 0.19,
+    "url": "https://www.audible.com/pd/B0F6F26LSS"
+  },
+  {
+    "asin": "B0FBSB7YMB",
+    "title": "Brimstone",
+    "subtitle": "The Fae & Alchemy Series, Book 2",
+    "authors": [
+      "Callie Hart"
+    ],
+    "narrators": [
+      "Stella Bloom",
+      "Anthony Palmini"
+    ],
+    "publisher": "Podium Audio",
+    "price": 5.99,
+    "list_price": 32.95,
+    "length_minutes": 1470,
+    "rating": 4.7,
+    "num_ratings": 15330,
+    "categories": [
+      "Romance",
+      "Action & Adventure",
+      "Fantasy"
+    ],
+    "category_ids": [
+      "18580518011",
+      "18580519011",
+      "18580523011"
+    ],
+    "series_name": "The Fae & Alchemy Series",
+    "series_position": "2",
+    "series_asin": "B0DBKW5CDM",
+    "language": "english",
+    "release_date": "2025-11-18",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Brimstone: The Fae & Alchemy Series, Book 2",
+    "hours": 24.5,
+    "discount_pct": 82,
+    "price_per_hour": 0.24,
+    "url": "https://www.audible.com/pd/B0FBSB7YMB"
+  },
+  {
+    "asin": "B0G61HQ61T",
+    "title": "Defiance of the Fall 16",
+    "subtitle": "A LitRPG Adventure",
+    "authors": [
+      "TheFirstDefier",
+      "JF Brink"
+    ],
+    "narrators": [
+      "Pavi Proczko"
+    ],
+    "publisher": "Aethon Audio",
+    "price": 7.99,
+    "list_price": 32.95,
+    "length_minutes": 1337,
+    "rating": 4.6,
+    "num_ratings": 1664,
+    "categories": [
+      "Science Fiction & Fantasy",
+      "Fantasy",
+      "Action & Adventure",
+      "Epic"
+    ],
+    "category_ids": [
+      "18580606011",
+      "18580607011",
+      "18580608011",
+      "18580615011"
+    ],
+    "series_name": "Defiance of the Fall",
+    "series_position": "16",
+    "series_asin": "B09B4CQQBT",
+    "language": "english",
+    "release_date": "2025-12-23",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Defiance of the Fall 16: A LitRPG Adventure",
+    "hours": 22.3,
+    "discount_pct": 76,
+    "price_per_hour": 0.36,
+    "url": "https://www.audible.com/pd/B0G61HQ61T"
+  },
+  {
+    "asin": "B0H2RHVDFM",
+    "title": "LESS THAN HUMAN",
+    "subtitle": "An Enemies to Lovers Sci-Fi Dark Romance",
+    "authors": [
+      "Alexandria da Great"
+    ],
+    "narrators": [
+      "Virtual Voice"
+    ],
+    "publisher": "Independently Published",
+    "price": 5.99,
+    "list_price": 5.99,
+    "length_minutes": 446,
+    "rating": 4.2,
+    "num_ratings": 10,
+    "categories": [
+      "Romance",
+      "Multicultural",
+      "Science Fiction"
+    ],
+    "category_ids": [
+      "18580518011",
+      "18580533011",
+      "18580537011"
+    ],
+    "series_name": "",
+    "series_position": "",
+    "series_asin": "",
+    "language": "english",
+    "release_date": "2026-05-24",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "LESS THAN HUMAN: An Enemies to Lovers Sci-Fi Dark Romance",
+    "hours": 7.4,
+    "discount_pct": 0,
+    "price_per_hour": 0.81,
+    "url": "https://www.audible.com/pd/B0H2RHVDFM"
+  },
+  {
+    "asin": "B0H35FX53F",
+    "title": "Code Name: Wild Hunt",
+    "subtitle": "Leviathan Down",
+    "authors": [
+      "D.A. Roberts"
+    ],
+    "narrators": [
+      "Virtual Voice"
+    ],
+    "publisher": "Dark Water Endeavors",
+    "price": 9.99,
+    "list_price": 9.99,
+    "length_minutes": 588,
+    "rating": 5.0,
+    "num_ratings": 1,
+    "categories": [
+      "Literature & Fiction",
+      "Action & Adventure",
+      "Mystery, Thriller & Suspense",
+      "Thriller & Suspense",
+      "Genre Fiction",
+      "War & Military",
+      "Military"
+    ],
+    "category_ids": [
+      "18574426011",
+      "18574427011",
+      "18574429011",
+      "18574433011",
+      "18574456011",
+      "18574480011",
+      "18574597011",
+      "18574621011",
+      "18574630011"
+    ],
+    "series_name": "",
+    "series_position": "",
+    "series_asin": "",
+    "language": "english",
+    "release_date": "2026-05-28",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Code Name: Wild Hunt: Leviathan Down",
+    "hours": 9.8,
+    "discount_pct": 0,
+    "price_per_hour": 1.02,
+    "url": "https://www.audible.com/pd/B0H35FX53F"
+  },
+  {
+    "asin": "B0GYJYRXDT",
+    "title": "The Saint Mary's Cipher",
+    "subtitle": "A Homefront Sleuths Mystery (The Homefront Sleuths Cozy Mystery Series, Book 9)",
+    "authors": [
+      "Anna Elliott",
+      "Charles Veley"
+    ],
+    "narrators": [
+      "Iona Campbell"
+    ],
+    "publisher": "Wilton Press",
+    "price": 13.99,
+    "list_price": 13.99,
+    "length_minutes": 589,
+    "rating": 4.8,
+    "num_ratings": 188,
+    "categories": [
+      "Mystery, Thriller & Suspense",
+      "Mystery",
+      "Amateur Sleuths",
+      "Historical"
+    ],
+    "category_ids": [
+      "18574597011",
+      "18574606011",
+      "18574607011",
+      "18574615011"
+    ],
+    "series_name": "The Homefront Sleuths Cozy Mystery",
+    "series_position": "9",
+    "series_asin": "B0DQKMP7Q4",
+    "language": "english",
+    "release_date": "2026-04-27",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "The Saint Mary's Cipher: A Homefront Sleuths Mystery (The Homefront Sleuths Cozy Mystery Series, Book 9)",
+    "hours": 9.8,
+    "discount_pct": 0,
+    "price_per_hour": 1.43,
+    "url": "https://www.audible.com/pd/B0GYJYRXDT"
+  },
+  {
+    "asin": "B0BSVGL75P",
+    "title": "The Housemaid's Secret",
+    "subtitle": "",
+    "authors": [
+      "Freida McFadden"
+    ],
+    "narrators": [
+      "Lauryn Allman"
+    ],
+    "publisher": "Hachette UK - Bookouture",
+    "price": 14.03,
+    "list_price": 14.03,
+    "length_minutes": 584,
+    "rating": 4.6,
+    "num_ratings": 20730,
+    "categories": [
+      "Mystery, Thriller & Suspense",
+      "Thriller & Suspense",
+      "Psychological",
+      "Suspense"
+    ],
+    "category_ids": [
+      "18574597011",
+      "18574621011",
+      "18574631011",
+      "18574639011"
+    ],
+    "series_name": "The Housemaid",
+    "series_position": "2",
+    "series_asin": "B0BSXS3J14",
+    "language": "english",
+    "release_date": "2023-02-20",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "The Housemaid's Secret",
+    "hours": 9.7,
+    "discount_pct": 0,
+    "price_per_hour": 1.45,
+    "url": "https://www.audible.com/pd/B0BSVGL75P"
+  },
+  {
+    "asin": "B0H2WFLFGV",
+    "title": "Same One",
+    "subtitle": "",
+    "authors": [
+      "T. S. Joyce"
+    ],
+    "narrators": [
+      "Virtual Voice"
+    ],
+    "publisher": "Wicked Willow Press",
+    "price": 8.99,
+    "list_price": 8.99,
+    "length_minutes": 350,
+    "rating": 4.0,
+    "num_ratings": 1,
+    "categories": [
+      "Romance",
+      "Action & Adventure",
+      "Paranormal"
+    ],
+    "category_ids": [
+      "18580518011",
+      "18580519011",
+      "18580534011"
+    ],
+    "series_name": "",
+    "series_position": "",
+    "series_asin": "",
+    "language": "english",
+    "release_date": "2026-05-25",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Same One",
+    "hours": 5.8,
+    "discount_pct": 0,
+    "price_per_hour": 1.55,
+    "url": "https://www.audible.com/pd/B0H2WFLFGV"
+  }
+]

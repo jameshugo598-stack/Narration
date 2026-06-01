@@ -25,13 +25,12 @@ jobs:
 
       - name: Setup Authentication
         run: |
-          mkdir -p ~/.audible
-          echo "${{ secrets.AUDIBLE_AUTH }}" > ~/.audible/auth.json
-          deals config --auth-file ~/.audible/auth.json
+          echo "${{ secrets.AUDIBLE_AUTH }}" > auth.json
+          deals import-auth auth.json
 
       - name: Run Scraper and Save to JSON
         run: |
-          deals find --max-price 15 -o json > public/deals.json
+          deals find --max-price 15 -o public/deals.json -q
 
       - name: Commit and Push changes
         run: |
