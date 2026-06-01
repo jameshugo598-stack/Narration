@@ -28,6 +28,7 @@ const MOCK_SALES_DATA = [
 
 export const SalesPage: React.FC = () => {
   const [salesData, setSalesData] = useState<any[]>([]);
+  const [covers, setCovers] = useState<Record<string, string>>({});
   const [maxPriceFilter, setMaxPriceFilter] = useState<number | ''>('');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -39,6 +40,34 @@ export const SalesPage: React.FC = () => {
         const deals = data.deals ? data.deals : Array.isArray(data) ? data : [];
         setSalesData(deals);
         setIsLoading(false);
+
+        // Fetch covers for each deal from iTunes Search API in parallel
+        deals.forEach((book: any) => {
+          const author = book.authors?.[0] || '';
+          const primaryQuery = `${book.title} ${author}`.trim();
+
+          const fetchCover = (query: string, isFallback: boolean = false) => {
+            fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=audiobook&limit=1`)
+              .then(res => res.json())
+              .then(itunesData => {
+                if (itunesData.results && itunesData.results.length > 0) {
+                  const artworkUrl = itunesData.results[0].artworkUrl100.replace('100x100', '600x600');
+                  setCovers(prev => ({ ...prev, [book.asin]: artworkUrl }));
+                } else if (!isFallback && author) {
+                  // Fallback to title only search
+                  fetchCover(book.title, true);
+                }
+              })
+              .catch(err => {
+                console.error(`Failed to fetch cover for ${book.title}:`, err);
+                if (!isFallback && author) {
+                  fetchCover(book.title, true);
+                }
+              });
+          };
+
+          fetchCover(primaryQuery);
+        });
       })
       .catch(err => {
         console.error("Failed to load deals:", err);
@@ -48,7 +77,7 @@ export const SalesPage: React.FC = () => {
 
   const filteredDeals = maxPriceFilter === '' 
     ? salesData 
-    : salesData.filter((book) => book.collectionPrice <= maxPriceFilter);
+    : salesData.filter((book) => book.price <= maxPriceFilter);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 relative z-10 pt-28">
@@ -93,14 +122,28 @@ export const SalesPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {filteredDeals.map((book: any) => {
-            const amazonUrl = "https://www.amazon.com/dp/" + book.asin + "/?tag=" + AUDIBLE_TAG;
+            const audibleUrl = `https://www.amazon.com/s?k=${encodeURIComponent(book.title + ' audiobook')}&tag=${AUDIBLE_TAG}`;
             const author = book.authors ? book.authors.join(', ') : 'Unknown Author';
+            const coverUrl = covers[book.asin];
             
             return (
               <div key={book.asin} className="group relative bg-[#050505] border border-white/5 overflow-hidden transition-all duration-500 hover:border-[#E60000]/40 flex flex-col">
-                <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-[#111] to-[#222] flex items-center justify-center p-4 text-center">
-                  <span className="font-black text-white/20 text-xl uppercase tracking-widest break-words leading-none transform -rotate-6 group-hover:scale-110 transition-transform duration-700">{book.title}</span>
-                  <div className="absolute top-2 right-2 bg-[#E60000] text-white px-2 py-1 text-[10px] font-black tracking-widest shadow-lg">
+                <div className="relative aspect-square overflow-hidden bg-[#111] flex items-center justify-center text-center">
+                  {coverUrl ? (
+                    <img 
+                      src={coverUrl} 
+                      alt={book.title} 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-[#111] to-[#222] flex items-center justify-center p-4">
+                      <span className="font-black text-white/10 text-[10px] uppercase tracking-widest break-words leading-none transform -rotate-6 group-hover:scale-110 transition-transform duration-700">
+                        {book.title}
+                      </span>
+                    </div>
+                  )}
+                  <div className="absolute top-2 right-2 bg-[#E60000] text-white px-2 py-1 text-[10px] font-black tracking-widest shadow-lg z-10">
                     {book.discount_pct ? `${book.discount_pct}% OFF` : 'DEAL'}
                   </div>
                 </div>
@@ -122,12 +165,12 @@ export const SalesPage: React.FC = () => {
                     )}
                   </div>
                   <a 
-                    href={amazonUrl}
+                    href={audibleUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-4 block text-center bg-white/5 text-white/70 py-2 font-bold text-[9px] tracking-[0.1em] uppercase hover:bg-[#E60000] hover:text-white transition-all duration-300 border border-white/10"
                   >
-                    View on Amazon
+                    Get on Audible
                   </a>
                 </div>
               </div>
