@@ -93,10 +93,9 @@ const MicIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }
 );
 
 interface CommunityPicksProps {
-  onNavigateToBlog: () => void;
 }
 
-export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog }) => {
+export const CommunityPicks: React.FC<CommunityPicksProps> = () => {
   const [bookArt, setBookArt] = useState<Record<string, BookArt>>({});
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [loadedCount, setLoadedCount] = useState(Math.min(FETCH_BATCH_SIZE, COMMUNITY_PICKS.length));
@@ -296,14 +295,7 @@ export const CommunityPicks: React.FC<CommunityPicksProps> = ({ onNavigateToBlog
                   >
                     Audible
                   </a>
-                  {pick.hasBlogPost && (
-                    <button
-                      onClick={() => onNavigateToBlog()}
-                      className="w-full text-center bg-white text-black py-2.5 font-bold text-[9px] tracking-[0.2em] uppercase oswald hover:bg-black hover:text-white transition-all duration-300 border border-white"
-                    >
-                      Read Our Take
-                    </button>
-                  )}
+
                   {art?.itunesUrl && (
                     <a
                       href={art.itunesUrl}

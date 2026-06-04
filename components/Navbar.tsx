@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Logo, HeartIcon } from './Icons';
 
 interface NavbarProps {
-  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'sales') => void;
+  onViewChange: (view: 'discover' | 'favorites' | 'recent' | 'community' | 'sales') => void;
   currentView: string;
   favoritesCount: number;
   recentlyViewedCount?: number;
@@ -24,7 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isShelf = location.pathname === '/shelf';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const handleMenuLinkClick = (view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'sales') => {
+  const handleMenuLinkClick = (view: 'discover' | 'favorites' | 'recent' | 'community' | 'sales') => {
     onViewChange(view);
     setIsMenuOpen(false);
   };
@@ -57,13 +57,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="View sales"
           >
             Sales
-          </button>
-          <button
-            onClick={() => onViewChange('blog')}
-            className={`hover:text-white transition-all duration-300 ${isHome && currentView === 'blog' ? 'text-white border-b-2 border-[#E60000] pb-1' : ''}`}
-            aria-label="View blog"
-          >
-            Blog
           </button>
         </div>
 
@@ -123,11 +116,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               Community Picks
             </button>
             <button
-              onClick={() => handleMenuLinkClick('blog')}
+              onClick={() => handleMenuLinkClick('sales')}
               className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-white/70 hover:text-white hover:bg-white/10"
-              aria-label="View blog"
+              aria-label="View sales"
             >
-              Blog
+              Sales
             </button>
           </div>
         </div>

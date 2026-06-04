@@ -22,14 +22,6 @@ export interface Audiobook {
   description?: string;
 }
 
-export interface BlogPost {
-  id: string;
-  date: string;
-  title: string;
-  body: string;
-  bookSearchTerm?: string;
-  audibleUrl?: string;
-}
 
 export interface CommunityPick {
   id: string;
@@ -37,8 +29,6 @@ export interface CommunityPick {
   author: string;
   narrator: string;
   quote: string;
-  hasBlogPost?: boolean;
-  blogPostId?: string;
   isObscure?: boolean;
   bookSearchTerm: string;
 }
@@ -57,7 +47,7 @@ export interface AIBook {
 }
 
 export interface AppState {
-  view: 'discover' | 'favorites' | 'recent' | 'blog' | 'community' | 'sales';
+  view: 'discover' | 'favorites' | 'recent' | 'community' | 'sales';
   selectedVibe: Vibe | null;
   selectedGenre: string | null;
   searchQuery: string;
