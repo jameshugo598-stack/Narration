@@ -21,7 +21,7 @@
     "list_price": 32.76,
     "length_minutes": 2874,
     "rating": 4.8,
-    "num_ratings": 134,
+    "num_ratings": 136,
     "categories": [
       "Romance",
       "Anthologies & Short Stories",
@@ -60,7 +60,7 @@
     "list_price": 32.95,
     "length_minutes": 3525,
     "rating": 4.5,
-    "num_ratings": 572,
+    "num_ratings": 578,
     "categories": [
       "Literature & Fiction",
       "Genre Fiction",
@@ -91,6 +91,49 @@
     "url": "https://www.audible.com/pd/B0G26K3C8Z"
   },
   {
+    "asin": "B0FVM6Q4KD",
+    "title": "Paradise Crime Thrillers Box Set 1-14",
+    "subtitle": "Vigilante Justice Thriller Series in Hawaii",
+    "authors": [
+      "Toby Neal"
+    ],
+    "narrators": [
+      "Virtual Voice"
+    ],
+    "publisher": "Neal Enterprises Inc.",
+    "price": 14.99,
+    "list_price": 14.99,
+    "length_minutes": 5201,
+    "rating": 4.6,
+    "num_ratings": 173,
+    "categories": [
+      "Mystery, Thriller & Suspense",
+      "Mystery",
+      "Women Sleuths",
+      "Thriller & Suspense",
+      "Crime Thrillers"
+    ],
+    "category_ids": [
+      "18574597011",
+      "18574606011",
+      "18574620011",
+      "18574621011",
+      "18574623011"
+    ],
+    "series_name": "",
+    "series_position": "",
+    "series_asin": "",
+    "language": "english",
+    "release_date": "2025-10-10",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Paradise Crime Thrillers Box Set 1-14: Vigilante Justice Thriller Series in Hawaii",
+    "hours": 86.7,
+    "discount_pct": 0,
+    "price_per_hour": 0.17,
+    "url": "https://www.audible.com/pd/B0FVM6Q4KD"
+  },
+  {
     "asin": "B0F6F26LSS",
     "title": "The Strength of the Few",
     "subtitle": "Hierarchy, Book 2",
@@ -105,7 +148,7 @@
     "list_price": 32.95,
     "length_minutes": 1870,
     "rating": 4.7,
-    "num_ratings": 6113,
+    "num_ratings": 6132,
     "categories": [
       "Science Fiction & Fantasy",
       "Fantasy",
@@ -134,6 +177,125 @@
     "url": "https://www.audible.com/pd/B0F6F26LSS"
   },
   {
+    "asin": "B0FBSB7YMB",
+    "title": "Brimstone",
+    "subtitle": "The Fae & Alchemy Series, Book 2",
+    "authors": [
+      "Callie Hart"
+    ],
+    "narrators": [
+      "Stella Bloom",
+      "Anthony Palmini"
+    ],
+    "publisher": "Podium Audio",
+    "price": 5.99,
+    "list_price": 32.95,
+    "length_minutes": 1470,
+    "rating": 4.7,
+    "num_ratings": 15405,
+    "categories": [
+      "Romance",
+      "Action & Adventure",
+      "Fantasy"
+    ],
+    "category_ids": [
+      "18580518011",
+      "18580519011",
+      "18580523011"
+    ],
+    "series_name": "The Fae & Alchemy Series",
+    "series_position": "2",
+    "series_asin": "B0DBKW5CDM",
+    "language": "english",
+    "release_date": "2025-11-18",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Brimstone: The Fae & Alchemy Series, Book 2",
+    "hours": 24.5,
+    "discount_pct": 82,
+    "price_per_hour": 0.24,
+    "url": "https://www.audible.com/pd/B0FBSB7YMB"
+  },
+  {
+    "asin": "B0G61HQ61T",
+    "title": "Defiance of the Fall 16",
+    "subtitle": "A LitRPG Adventure",
+    "authors": [
+      "TheFirstDefier",
+      "JF Brink"
+    ],
+    "narrators": [
+      "Pavi Proczko"
+    ],
+    "publisher": "Aethon Audio",
+    "price": 7.99,
+    "list_price": 32.95,
+    "length_minutes": 1337,
+    "rating": 4.6,
+    "num_ratings": 1674,
+    "categories": [
+      "Science Fiction & Fantasy",
+      "Fantasy",
+      "Action & Adventure",
+      "Epic"
+    ],
+    "category_ids": [
+      "18580606011",
+      "18580607011",
+      "18580608011",
+      "18580615011"
+    ],
+    "series_name": "Defiance of the Fall",
+    "series_position": "16",
+    "series_asin": "B09B4CQQBT",
+    "language": "english",
+    "release_date": "2025-12-23",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Defiance of the Fall 16: A LitRPG Adventure",
+    "hours": 22.3,
+    "discount_pct": 76,
+    "price_per_hour": 0.36,
+    "url": "https://www.audible.com/pd/B0G61HQ61T"
+  },
+  {
+    "asin": "B0H36358R5",
+    "title": "The Grandfather",
+    "subtitle": "A book based on the characters of Pride and Prejudice",
+    "authors": [
+      "Miranda Flan"
+    ],
+    "narrators": [
+      "Virtual Voice"
+    ],
+    "publisher": "Independently Published",
+    "price": 4.99,
+    "list_price": 4.99,
+    "length_minutes": 714,
+    "rating": 3.7,
+    "num_ratings": 3,
+    "categories": [
+      "Romance",
+      "Action & Adventure"
+    ],
+    "category_ids": [
+      "18580518011",
+      "18580519011"
+    ],
+    "series_name": "",
+    "series_position": "",
+    "series_asin": "",
+    "language": "english",
+    "release_date": "2026-05-28",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "The Grandfather: A book based on the characters of Pride and Prejudice",
+    "hours": 11.9,
+    "discount_pct": 0,
+    "price_per_hour": 0.42,
+    "url": "https://www.audible.com/pd/B0H36358R5"
+  },
+  {
     "asin": "0062985051",
     "title": "The Guest List",
     "subtitle": "A Novel",
@@ -153,7 +315,7 @@
     "list_price": 26.09,
     "length_minutes": 622,
     "rating": 4.3,
-    "num_ratings": 30260,
+    "num_ratings": 30262,
     "categories": [
       "Mystery, Thriller & Suspense",
       "Thriller & Suspense",
@@ -221,96 +383,6 @@
     "url": "https://www.audible.com/pd/B0H2RHVDFM"
   },
   {
-    "asin": "B0F63STSSW",
-    "title": "Infinite Forge",
-    "subtitle": "OP MC Cozy Crafting Slice of Life Litrpg (Infinite Forge Book 2)",
-    "authors": [
-      "SixthBell"
-    ],
-    "narrators": [
-      "Virtual Voice"
-    ],
-    "publisher": "Independently Published",
-    "price": 6.99,
-    "list_price": 6.99,
-    "length_minutes": 500,
-    "rating": 4.0,
-    "num_ratings": 2,
-    "categories": [
-      "Science Fiction & Fantasy",
-      "Fantasy",
-      "Gaslamp",
-      "Humorous"
-    ],
-    "category_ids": [
-      "18580606011",
-      "18580607011",
-      "18580617011",
-      "18580619011"
-    ],
-    "series_name": "",
-    "series_position": "",
-    "series_asin": "",
-    "language": "english",
-    "release_date": "2026-06-01",
-    "in_plus_catalog": false,
-    "locale": "us",
-    "full_title": "Infinite Forge: OP MC Cozy Crafting Slice of Life Litrpg (Infinite Forge Book 2)",
-    "hours": 8.3,
-    "discount_pct": 0,
-    "price_per_hour": 0.84,
-    "url": "https://www.audible.com/pd/B0F63STSSW"
-  },
-  {
-    "asin": "B0H35FX53F",
-    "title": "Code Name: Wild Hunt",
-    "subtitle": "Leviathan Down",
-    "authors": [
-      "D.A. Roberts"
-    ],
-    "narrators": [
-      "Virtual Voice"
-    ],
-    "publisher": "Dark Water Endeavors",
-    "price": 9.99,
-    "list_price": 9.99,
-    "length_minutes": 588,
-    "rating": 5.0,
-    "num_ratings": 1,
-    "categories": [
-      "Literature & Fiction",
-      "Action & Adventure",
-      "Mystery, Thriller & Suspense",
-      "Thriller & Suspense",
-      "Genre Fiction",
-      "War & Military",
-      "Military"
-    ],
-    "category_ids": [
-      "18574426011",
-      "18574427011",
-      "18574429011",
-      "18574433011",
-      "18574456011",
-      "18574480011",
-      "18574597011",
-      "18574621011",
-      "18574630011"
-    ],
-    "series_name": "",
-    "series_position": "",
-    "series_asin": "",
-    "language": "english",
-    "release_date": "2026-05-28",
-    "in_plus_catalog": false,
-    "locale": "us",
-    "full_title": "Code Name: Wild Hunt: Leviathan Down",
-    "hours": 9.8,
-    "discount_pct": 0,
-    "price_per_hour": 1.02,
-    "url": "https://www.audible.com/pd/B0H35FX53F"
-  },
-  {
     "asin": "B0GYJYRXDT",
     "title": "The Saint Mary's Cipher",
     "subtitle": "A Homefront Sleuths Mystery (The Homefront Sleuths Cozy Mystery Series, Book 9)",
@@ -326,7 +398,7 @@
     "list_price": 13.99,
     "length_minutes": 589,
     "rating": 4.8,
-    "num_ratings": 195,
+    "num_ratings": 199,
     "categories": [
       "Mystery, Thriller & Suspense",
       "Mystery",
@@ -353,6 +425,93 @@
     "url": "https://www.audible.com/pd/B0GYJYRXDT"
   },
   {
+    "asin": "B0BSVGL75P",
+    "title": "The Housemaid's Secret",
+    "subtitle": "",
+    "authors": [
+      "Freida McFadden"
+    ],
+    "narrators": [
+      "Lauryn Allman"
+    ],
+    "publisher": "Hachette UK - Bookouture",
+    "price": 14.03,
+    "list_price": 14.03,
+    "length_minutes": 584,
+    "rating": 4.6,
+    "num_ratings": 20763,
+    "categories": [
+      "Mystery, Thriller & Suspense",
+      "Thriller & Suspense",
+      "Psychological",
+      "Suspense"
+    ],
+    "category_ids": [
+      "18574597011",
+      "18574621011",
+      "18574631011",
+      "18574639011"
+    ],
+    "series_name": "The Housemaid",
+    "series_position": "2",
+    "series_asin": "B0BSXS3J14",
+    "language": "english",
+    "release_date": "2023-02-20",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "The Housemaid's Secret",
+    "hours": 9.7,
+    "discount_pct": 0,
+    "price_per_hour": 1.45,
+    "url": "https://www.audible.com/pd/B0BSVGL75P"
+  },
+  {
+    "asin": "B0H2YP17HS",
+    "title": "Carnival of Lies",
+    "subtitle": "Cherringham, Episode 50",
+    "authors": [
+      "Matthew Costello",
+      "Neil Richards"
+    ],
+    "narrators": [
+      "Neil Dudgeon"
+    ],
+    "publisher": "Lübbe Audio",
+    "price": 5.44,
+    "list_price": 5.44,
+    "length_minutes": 217,
+    "rating": 4.9,
+    "num_ratings": 20,
+    "categories": [
+      "Mystery, Thriller & Suspense",
+      "Mystery",
+      "Amateur Sleuths",
+      "Cozy",
+      "Private Investigators",
+      "Traditional Detectives"
+    ],
+    "category_ids": [
+      "18574597011",
+      "18574606011",
+      "18574607011",
+      "18574609011",
+      "18574618011",
+      "18574619011"
+    ],
+    "series_name": "Cherringham. A Cosy Crime Series - Mystery Shorts",
+    "series_position": "50",
+    "series_asin": "B07QS3DFK9",
+    "language": "english",
+    "release_date": "2026-06-01",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Carnival of Lies: Cherringham, Episode 50",
+    "hours": 3.6,
+    "discount_pct": 0,
+    "price_per_hour": 1.51,
+    "url": "https://www.audible.com/pd/B0H2YP17HS"
+  },
+  {
     "asin": "B0H1NF6ZLW",
     "title": "Summer Thaw",
     "subtitle": "Summer Lovin' Collection",
@@ -368,7 +527,7 @@
     "list_price": 1.99,
     "length_minutes": 67,
     "rating": 4.1,
-    "num_ratings": 65,
+    "num_ratings": 72,
     "categories": [
       "Romance",
       "Contemporary",
@@ -407,7 +566,7 @@
     "list_price": 15.0,
     "length_minutes": 399,
     "rating": 4.8,
-    "num_ratings": 17,
+    "num_ratings": 19,
     "categories": [
       "Romance",
       "Action & Adventure",
@@ -434,42 +593,84 @@
     "url": "https://www.audible.com/pd/B0H1XCVK1Z"
   },
   {
-    "asin": "B0GYG3J7JX",
-    "title": "Playing with Forever",
-    "subtitle": "Hollow Point, Book 4",
+    "asin": "B0GZHVW672",
+    "title": "A New Chapter",
+    "subtitle": "Beachy Women's Fiction (Queen Bees Book Club, Book 1)",
     "authors": [
-      "Riley Edwards"
+      "Maggie Miller"
     ],
     "narrators": [
-      "Troy Duran",
-      "Lauren Ezzo"
+      "Robyn Maryke"
     ],
-    "publisher": "Rebels Romance",
-    "price": 14.95,
-    "list_price": 14.95,
-    "length_minutes": 288,
+    "publisher": "Maggie Miller",
+    "price": 14.99,
+    "list_price": 14.99,
+    "length_minutes": 398,
+    "rating": 4.7,
+    "num_ratings": 12,
+    "categories": [
+      "Literature & Fiction",
+      "Genre Fiction",
+      "Sagas",
+      "Women's Fiction"
+    ],
+    "category_ids": [
+      "18574426011",
+      "18574456011",
+      "18574476011",
+      "18574520011"
+    ],
+    "series_name": "Queen Bees Book Club",
+    "series_position": "1",
+    "series_asin": "B0GZLHHQPH",
+    "language": "english",
+    "release_date": "2026-05-30",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "A New Chapter: Beachy Women's Fiction (Queen Bees Book Club, Book 1)",
+    "hours": 6.6,
+    "discount_pct": 0,
+    "price_per_hour": 2.27,
+    "url": "https://www.audible.com/pd/B0GZHVW672"
+  },
+  {
+    "asin": "B0GGCCD53W",
+    "title": "Check, Please!",
+    "subtitle": "",
+    "authors": [
+      "Jillian Dodd"
+    ],
+    "narrators": [
+      "Lisa Cordileone"
+    ],
+    "publisher": "Jillian Dodd Inc",
+    "price": 14.99,
+    "list_price": 14.99,
+    "length_minutes": 292,
     "rating": 5.0,
-    "num_ratings": 7,
+    "num_ratings": 1,
     "categories": [
       "Romance",
-      "Romantic Suspense"
+      "Romantic Comedy",
+      "Sports"
     ],
     "category_ids": [
       "18580518011",
-      "18580536011"
+      "18580535011",
+      "18580538011"
     ],
-    "series_name": "Hollow Point",
-    "series_position": "4",
-    "series_asin": "B0FXL6QC1R",
+    "series_name": "Dating in the City",
+    "series_position": "8",
+    "series_asin": "B0GGH1QT26",
     "language": "english",
-    "release_date": "2026-06-01",
+    "release_date": "2026-05-22",
     "in_plus_catalog": false,
     "locale": "us",
-    "full_title": "Playing with Forever: Hollow Point, Book 4",
-    "hours": 4.8,
+    "full_title": "Check, Please!",
+    "hours": 4.9,
     "discount_pct": 0,
-    "price_per_hour": 3.11,
-    "url": "https://www.audible.com/pd/B0GYG3J7JX"
+    "price_per_hour": 3.06,
+    "url": "https://www.audible.com/pd/B0GGCCD53W"
   },
   {
     "asin": "B0H34J1RYN",
@@ -485,8 +686,8 @@
     "price": 14.95,
     "list_price": 14.95,
     "length_minutes": 280,
-    "rating": 4.7,
-    "num_ratings": 6,
+    "rating": 4.6,
+    "num_ratings": 11,
     "categories": [
       "Erotica",
       "Literature & Fiction"
@@ -507,6 +708,60 @@
     "discount_pct": 0,
     "price_per_hour": 3.18,
     "url": "https://www.audible.com/pd/B0H34J1RYN"
+  },
+  {
+    "asin": "B0FBS2CPR7",
+    "title": "Pride and Prejudice",
+    "subtitle": "",
+    "authors": [
+      "Jane Austen",
+      "Lulu Raczka"
+    ],
+    "narrators": [
+      "Marisa Abela",
+      "Harris Dickinson",
+      "Glenn Close",
+      "Marianne Jean-Baptiste",
+      "Bill Nighy",
+      "Sophie Wilde",
+      "Will Poulter",
+      "Jessie Buckley",
+      "Toheeb Jimoh",
+      "Patricia Allison",
+      "Bertie Carvel",
+      "Leah Harvey",
+      "David Gyasi",
+      "Rosalind Eleazar",
+      "full cast"
+    ],
+    "publisher": "Audible Originals",
+    "price": 14.79,
+    "list_price": 14.79,
+    "length_minutes": 274,
+    "rating": 4.8,
+    "num_ratings": 6617,
+    "categories": [
+      "Literature & Fiction",
+      "Classics",
+      "Romance"
+    ],
+    "category_ids": [
+      "18574426011",
+      "18574449011",
+      "18580518011"
+    ],
+    "series_name": "",
+    "series_position": "",
+    "series_asin": "",
+    "language": "english",
+    "release_date": "2025-09-09",
+    "in_plus_catalog": false,
+    "locale": "us",
+    "full_title": "Pride and Prejudice",
+    "hours": 4.6,
+    "discount_pct": 0,
+    "price_per_hour": 3.22,
+    "url": "https://www.audible.com/pd/B0FBS2CPR7"
   },
   {
     "asin": "B0G225GQNS",
@@ -571,7 +826,7 @@
     "list_price": 13.54,
     "length_minutes": 225,
     "rating": 4.6,
-    "num_ratings": 5212,
+    "num_ratings": 5234,
     "categories": [
       "Mystery, Thriller & Suspense",
       "Crime Fiction",
@@ -622,7 +877,7 @@
     "list_price": 14.01,
     "length_minutes": 229,
     "rating": 4.3,
-    "num_ratings": 896,
+    "num_ratings": 930,
     "categories": [
       "Romance",
       "Romantic Comedy"
@@ -659,7 +914,7 @@
     "list_price": 14.95,
     "length_minutes": 231,
     "rating": 5.0,
-    "num_ratings": 1,
+    "num_ratings": 2,
     "categories": [
       "Literature & Fiction",
       "Horror"
@@ -682,102 +937,53 @@
     "url": "https://www.audible.com/pd/B0H3C9DWCL"
   },
   {
-    "asin": "B0GYDCWB7S",
-    "title": "Allen Carr: The Easy Way to Overcome Anxiety",
-    "subtitle": "Build Emotional Resilience and Boost Your Mental Health",
+    "asin": "B0DHJ42H6Z",
+    "title": "Don't Believe Everything You Think (Expanded Edition)",
+    "subtitle": "Why Your Thinking Is The Beginning & End Of Suffering",
     "authors": [
-      "Allen Carr"
+      "Joseph Nguyen"
     ],
     "narrators": [
-      "Richard Mitchley"
+      "Joseph Nguyen"
     ],
-    "publisher": "Arcturus Digital Limited",
-    "price": 14.01,
-    "list_price": 14.01,
-    "length_minutes": 213,
-    "rating": 3.0,
-    "num_ratings": 2,
+    "publisher": "Simon & Schuster Audio",
+    "price": 11.24,
+    "list_price": 11.24,
+    "length_minutes": 156,
+    "rating": 4.5,
+    "num_ratings": 1892,
     "categories": [
       "Health & Wellness",
       "Psychology & Mental Health",
       "Mental Health",
       "Anxiety Disorders",
-      "Psychology",
       "Relationships, Parenting & Personal Development",
       "Personal Development",
-      "Emotions",
-      "Personal Success"
+      "Personal Success",
+      "Self-Esteem"
     ],
     "category_ids": [
       "18573370011",
       "18573475011",
       "18573476011",
       "18573477011",
-      "18573491011",
       "18574784011",
       "18574800011",
-      "18574805011",
-      "18574809011"
+      "18574809011",
+      "18574810011"
     ],
     "series_name": "",
     "series_position": "",
     "series_asin": "",
     "language": "english",
-    "release_date": "2026-06-01",
+    "release_date": "2024-10-29",
     "in_plus_catalog": false,
     "locale": "us",
-    "full_title": "Allen Carr: The Easy Way to Overcome Anxiety: Build Emotional Resilience and Boost Your Mental Health",
-    "hours": 3.5,
+    "full_title": "Don't Believe Everything You Think (Expanded Edition): Why Your Thinking Is The Beginning & End Of Suffering",
+    "hours": 2.6,
     "discount_pct": 0,
-    "price_per_hour": 4.0,
-    "url": "https://www.audible.com/pd/B0GYDCWB7S"
-  },
-  {
-    "asin": "B0H1DLL5SQ",
-    "title": "Connect Through Story",
-    "subtitle": "A Practical Guide to Authentic Communication, Emotional Connection, and Memorable Speaking",
-    "authors": [
-      "Kuddus Mia"
-    ],
-    "narrators": [
-      "Elizabeth Stockton"
-    ],
-    "publisher": "Kuddus Mia",
-    "price": 14.95,
-    "list_price": 14.95,
-    "length_minutes": 212,
-    "rating": 4.8,
-    "num_ratings": 16,
-    "categories": [
-      "Business & Careers",
-      "Management & Leadership",
-      "Management",
-      "Career Success",
-      "Relationships, Parenting & Personal Development",
-      "Personal Development",
-      "Communication & Social Skills"
-    ],
-    "category_ids": [
-      "18572029011",
-      "18572049011",
-      "18572053011",
-      "18572070011",
-      "18574784011",
-      "18574800011",
-      "18574802011"
-    ],
-    "series_name": "",
-    "series_position": "",
-    "series_asin": "",
-    "language": "english",
-    "release_date": "2026-05-12",
-    "in_plus_catalog": false,
-    "locale": "us",
-    "full_title": "Connect Through Story: A Practical Guide to Authentic Communication, Emotional Connection, and Memorable Speaking",
-    "hours": 3.5,
-    "discount_pct": 0,
-    "price_per_hour": 4.27,
-    "url": "https://www.audible.com/pd/B0H1DLL5SQ"
+    "price_per_hour": 4.32,
+    "url": "https://www.audible.com/pd/B0DHJ42H6Z"
   },
   {
     "asin": "B0GR1Z4KW3",
@@ -834,8 +1040,8 @@
     "price": 12.25,
     "list_price": 12.25,
     "length_minutes": 156,
-    "rating": 4.2,
-    "num_ratings": 5,
+    "rating": 4.3,
+    "num_ratings": 6,
     "categories": [
       "Children's Audiobooks",
       "Action & Adventure",
@@ -875,220 +1081,5 @@
     "discount_pct": 0,
     "price_per_hour": 4.71,
     "url": "https://www.audible.com/pd/B0H34BJR2D"
-  },
-  {
-    "asin": "B0GZSLYWVL",
-    "title": "18 Days in Heaven",
-    "subtitle": "I Left My Body. I Met Jesus. What He Told Me Will Alter Your Eternity.",
-    "authors": [
-      "Gabe Poirot"
-    ],
-    "narrators": [
-      "Gabe Poirot"
-    ],
-    "publisher": "Harrison House Publishers",
-    "price": 13.21,
-    "list_price": 13.21,
-    "length_minutes": 167,
-    "rating": 4.8,
-    "num_ratings": 124,
-    "categories": [
-      "Religion & Spirituality",
-      "Christianity",
-      "Christian Living",
-      "Spiritual Growth",
-      "Occult",
-      "Parapsychology",
-      "Near-Death Experiences"
-    ],
-    "category_ids": [
-      "18574839011",
-      "18574854011",
-      "18574916011",
-      "18574929011",
-      "18575004011",
-      "18575007011",
-      "18575009011"
-    ],
-    "series_name": "",
-    "series_position": "",
-    "series_asin": "",
-    "language": "english",
-    "release_date": "2026-05-06",
-    "in_plus_catalog": false,
-    "locale": "us",
-    "full_title": "18 Days in Heaven: I Left My Body. I Met Jesus. What He Told Me Will Alter Your Eternity.",
-    "hours": 2.8,
-    "discount_pct": 0,
-    "price_per_hour": 4.72,
-    "url": "https://www.audible.com/pd/B0GZSLYWVL"
-  },
-  {
-    "asin": "B0GPZYW55M",
-    "title": "Enchantress of Venus",
-    "subtitle": "",
-    "authors": [
-      "Leigh Brackett"
-    ],
-    "narrators": [
-      "Phil Chenevert"
-    ],
-    "publisher": "Daniel Price",
-    "price": 14.19,
-    "list_price": 14.19,
-    "length_minutes": 181,
-    "rating": 4.0,
-    "num_ratings": 1,
-    "categories": [
-      "Science Fiction & Fantasy",
-      "Science Fiction",
-      "Adventure"
-    ],
-    "category_ids": [
-      "18580606011",
-      "18580628011",
-      "18580629011"
-    ],
-    "series_name": "",
-    "series_position": "",
-    "series_asin": "",
-    "language": "english",
-    "release_date": "2026-02-25",
-    "in_plus_catalog": false,
-    "locale": "us",
-    "full_title": "Enchantress of Venus",
-    "hours": 3.0,
-    "discount_pct": 0,
-    "price_per_hour": 4.73,
-    "url": "https://www.audible.com/pd/B0GPZYW55M"
-  },
-  {
-    "asin": "B0FTGM1RGG",
-    "title": "Don't Call It Art",
-    "subtitle": "10 Ways to Create Like a Kid Again",
-    "authors": [
-      "Austin Kleon"
-    ],
-    "narrators": [
-      "Austin Kleon"
-    ],
-    "publisher": "Penguin Audio",
-    "price": 11.25,
-    "list_price": 11.25,
-    "length_minutes": 133,
-    "rating": 5.0,
-    "num_ratings": 2,
-    "categories": [
-      "Relationships, Parenting & Personal Development",
-      "Parenting & Families",
-      "Fatherhood",
-      "Personal Development",
-      "Creativity",
-      "Personal Success",
-      "Relationships"
-    ],
-    "category_ids": [
-      "18574784011",
-      "18574785011",
-      "18574828011",
-      "18574800011",
-      "18574803011",
-      "18574809011",
-      "18574814011"
-    ],
-    "series_name": "",
-    "series_position": "",
-    "series_asin": "",
-    "language": "english",
-    "release_date": "2026-06-02",
-    "in_plus_catalog": false,
-    "locale": "us",
-    "full_title": "Don't Call It Art: 10 Ways to Create Like a Kid Again",
-    "hours": 2.2,
-    "discount_pct": 0,
-    "price_per_hour": 5.11,
-    "url": "https://www.audible.com/pd/B0FTGM1RGG"
-  },
-  {
-    "asin": "B0GZ8WRTNM",
-    "title": "The Great Escape!",
-    "subtitle": "An Unofficial Minecraft Book (Unofficial Minecraft Diary and Action Series) (Diary of Nate the Minecraft Ninja, Book 17)",
-    "authors": [
-      "Write Blocked"
-    ],
-    "narrators": [
-      "Dave Droxler"
-    ],
-    "publisher": "Write Blocked Publishing",
-    "price": 8.99,
-    "list_price": 8.99,
-    "length_minutes": 100,
-    "rating": 4.3,
-    "num_ratings": 6,
-    "categories": [
-      "Children's Audiobooks",
-      "Action & Adventure"
-    ],
-    "category_ids": [
-      "18572091011",
-      "18572092011"
-    ],
-    "series_name": "Diary of Nate The Minecraft Ninja",
-    "series_position": "17",
-    "series_asin": "B0C346LS81",
-    "language": "english",
-    "release_date": "2026-05-22",
-    "in_plus_catalog": false,
-    "locale": "us",
-    "full_title": "The Great Escape!: An Unofficial Minecraft Book (Unofficial Minecraft Diary and Action Series) (Diary of Nate the Minecraft Ninja, Book 17)",
-    "hours": 1.7,
-    "discount_pct": 0,
-    "price_per_hour": 5.29,
-    "url": "https://www.audible.com/pd/B0GZ8WRTNM"
-  },
-  {
-    "asin": "B002V0KHTG",
-    "title": "Diary of a Wimpy Kid",
-    "subtitle": "",
-    "authors": [
-      "Jeff Kinney"
-    ],
-    "narrators": [
-      "Ramon De Ocampo"
-    ],
-    "publisher": "Recorded Books",
-    "price": 10.18,
-    "list_price": 10.18,
-    "length_minutes": 116,
-    "rating": 4.4,
-    "num_ratings": 3275,
-    "categories": [
-      "Children's Audiobooks",
-      "Growing Up & Facts of Life",
-      "Social & Life Skills",
-      "Literature & Fiction",
-      "Family Life",
-      "Humorous Fiction"
-    ],
-    "category_ids": [
-      "18572091011",
-      "18572323011",
-      "18572393011",
-      "18572491011",
-      "18572505011",
-      "18572513011"
-    ],
-    "series_name": "Diary of a Wimpy Kid",
-    "series_position": "1",
-    "series_asin": "B006K1LM50",
-    "language": "english",
-    "release_date": "2008-03-10",
-    "in_plus_catalog": false,
-    "locale": "us",
-    "full_title": "Diary of a Wimpy Kid",
-    "hours": 1.9,
-    "discount_pct": 0,
-    "price_per_hour": 5.36,
-    "url": "https://www.audible.com/pd/B002V0KHTG"
   }
 ]
